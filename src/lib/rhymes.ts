@@ -150,7 +150,7 @@ export const RHYMES: string[][] = [
     "Smokin' out the ounce,",
     "I'm watchin' recession",
     "",
-    "My bitch want affection,",
+    "My bitch just want affection,",
     "but I'm busy cleanin' weapons",
   ],
   [

@@ -104,6 +104,7 @@ const PROGRESS_KEYS: Array<[number, number]> = [
    still take a LINE_GAP pause, which gives the typing a lyrical breath. */
 const CHAR_MS = 9;      // ms per character
 const LINE_GAP_MS = 200;
+const RHYME_HIGHLIGHT = "weapons";
 
 function buildSchedule(lines: string[]) {
   const starts: number[] = [];
@@ -155,6 +156,25 @@ function phaseLabel(pct: number): string {
 
 function utcClock(d: Date): string {
   return d.toISOString().slice(11, 19);
+}
+
+/** Render a typed rhyme line, highlighting the target word once it appears. */
+function RhymeText({ text, shown }: { text: string; shown: number }) {
+  const start = text.indexOf(RHYME_HIGHLIGHT);
+  if (start === -1) return <>{text.slice(0, shown)}</>;
+
+  const end = start + RHYME_HIGHLIGHT.length;
+  return (
+    <>
+      {text.slice(0, Math.min(start, shown))}
+      {shown > start && (
+        <span className="rhyme-weapons">
+          {text.slice(start, Math.min(end, shown))}
+        </span>
+      )}
+      {text.slice(Math.min(end, shown), shown)}
+    </>
+  );
 }
 
 const MONO = "var(--font-geist-mono), ui-monospace, monospace";
@@ -411,7 +431,7 @@ export function LoadingScreen() {
                       : "rgba(255,255,255,0.65)",
                   }}
                 >
-                  {l.text.slice(0, l.shown)}
+                  <RhymeText text={l.text} shown={l.shown} />
                 </span>
                 {!l.complete && <span className="loader-cursor" />}
               </div>

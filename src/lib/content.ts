@@ -736,7 +736,7 @@ export function getAllEntries(): ArchiveEntry[] {
 
     const { html, sections, excerpt } = renderMarkdown(raw, { richCode: true })
     const ctfViews = isCtfEntry({ category: meta.category })
-      ? buildCtfViews(raw, html, meta)
+      ? buildCtfViews(raw, html, { ...meta, slug })
       : { theoryHtml: html, recreationSteps: [] as CtfRecreationStep[] }
 
     return {
