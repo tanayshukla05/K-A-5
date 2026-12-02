@@ -192,7 +192,7 @@ export function ArchiveShell() {
               <img src="/logo.png" alt="" className="archive-brand-mark" />
             </LogoMotion>
             <span className="archive-brand-text">
-              Pandit Tanay Shukla Ji Maharaj
+              Pandit Tanay <span className="title-orange">Shukla</span> Ji Maharaj
               <small>Knowledge Archive</small>
             </span>
           </button>
@@ -211,7 +211,7 @@ export function ArchiveShell() {
 
       <div className="archive-body">
         <aside className="archive-sidebar" aria-label="Primary navigation">
-          <NavSection title="Primary">
+          <NavSection title="Primary" variant="primary">
             {navPrimary.map(item => (
               <NavLink
                 key={item.label}
@@ -229,7 +229,7 @@ export function ArchiveShell() {
             ))}
           </NavSection>
 
-          <NavSection title="Archive">
+          <NavSection title="Secondary" variant="secondary">
             {navArchive.map(item => (
               <NavLink
                 key={item.label}
@@ -249,8 +249,7 @@ export function ArchiveShell() {
       </div>
 
       <footer className="archive-footer">
-        <div>$ 2003 $ · Pandit Tanay Shukla Ji Maharaj</div>
-        <div>Knowledge Archive</div>
+        <div>$ 2003 $ · Pandit Tanay <span className="title-orange">Shukla</span> Ji Maharaj</div>
       </footer>
 
       <SearchPanel
@@ -263,9 +262,9 @@ export function ArchiveShell() {
   )
 }
 
-function NavSection({ title, children }: { title: string; children: React.ReactNode }) {
+function NavSection({ title, variant, children }: { title: string; variant: 'primary' | 'secondary'; children: React.ReactNode }) {
   return (
-    <div className="archive-sidebar-section">
+    <div className={`archive-sidebar-section archive-sidebar-section--${variant}`}>
       <div className="archive-sidebar-heading">{title}</div>
       {children}
     </div>

@@ -1,32 +1,25 @@
 import type { MetadataRoute } from 'next'
-import { getAllEntries } from '@/lib/content'
+import { getAllEntries, getAllResearchEntries } from '@/lib/content'
+import { SITE_URL } from '@/lib/site-url'
 
 export const dynamic = 'force-static'
 
-/**
- * Canonical site origin. Set NEXT_PUBLIC_SITE_URL in your hosting
- * environment (e.g. https://knowledge-archive.vercel.app or a custom
- * domain) once deployed; the placeholder below is only a local fallback
- * so the build never fails.
- */
-const BASE = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://archive.shukla.example'
-).replace(/\/+$/, '')
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const entries = getAllEntries()
-  const staticUrls: MetadataRoute.Sitemap = [
-    { url: `${BASE}/`, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: `${BASE}/#/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/#/archive`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${BASE}/#/ctf`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${BASE}/#/links`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+  const articles = [
+    ...getAllEntries().map((entry) => ({
+      url: `${SITE_URL}/stage/${encodeURIComponent(entry.slug)}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+    ...getAllResearchEntries().map((entry) => ({
+      url: `${SITE_URL}/research/${encodeURIComponent(entry.slug)}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
   ]
-  const entryUrls: MetadataRoute.Sitemap = entries.map(e => ({
-    url: `${BASE}/#/stage/${encodeURIComponent(e.slug)}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }))
-  return [...staticUrls, ...entryUrls]
+
+  return [
+    { url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 },
+    ...articles,
+  ]
 }

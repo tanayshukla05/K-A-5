@@ -67,6 +67,7 @@ import { RHYMES, pickRhymeIndex } from "@/lib/rhymes";
 const FULL_DURATION_MS = 5000;
 
 const ARCHIVE_NAME = "PANDIT TANAY SHUKLA JI MAHARAJ";
+const SHUKLA_START = ARCHIVE_NAME.indexOf("SHUKLA");
 const SCRAMBLE_GLYPHS = "01<>[]{}#$%&*+=/\\~";
 
 const STATUS_TICKER = [
@@ -374,7 +375,9 @@ export function LoadingScreen() {
               animation: "ldx-rise 500ms cubic-bezier(0.16,1,0.3,1) 900ms both",
             }}
           >
-            {nameText}
+            {nameText.slice(0, SHUKLA_START)}
+            <span className="title-orange">{nameText.slice(SHUKLA_START, SHUKLA_START + "SHUKLA".length)}</span>
+            {nameText.slice(SHUKLA_START + "SHUKLA".length)}
           </div>
           <div
             className="archive-eyebrow mt-2"

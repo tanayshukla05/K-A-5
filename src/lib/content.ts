@@ -30,7 +30,7 @@ import { isCtfEntry } from '@/lib/entry-group'
 // '@/lib/content'`) keep working, while ensuring this module's *runtime*
 // code (the fs reads) only ever runs on the server.
 export type { ArchiveEntry, TagCount, CategoryCount } from '@/lib/types'
-import type { ArchiveEntry } from '@/lib/types'
+import type { ArchiveEntry, CtfRecreationStep } from '@/lib/types'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'learning-paths')
 
@@ -222,6 +222,40 @@ function highlightC(codeLines: string[]): string[] {
   return codeLines.map(line => highlightCLine(line, state))
 }
 
+const SOURCE_KEYWORDS: Record<string, Set<string>> = {
+  bash: new Set(['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'case', 'esac', 'function', 'in', 'export', 'local', 'return']),
+  sh: new Set(['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'case', 'esac', 'function', 'in', 'export', 'local', 'return']),
+  shell: new Set(['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'case', 'esac', 'function', 'in', 'export', 'local', 'return']),
+  zsh: new Set(['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'case', 'esac', 'function', 'in', 'export', 'local', 'return']),
+  python: new Set(['and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'False', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'None', 'not', 'or', 'pass', 'raise', 'return', 'True', 'try', 'while', 'with', 'yield']),
+  py: new Set(['and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'False', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'None', 'not', 'or', 'pass', 'raise', 'return', 'True', 'try', 'while', 'with', 'yield']),
+  asm: new Set(['mov', 'lea', 'push', 'pop', 'call', 'ret', 'jmp', 'je', 'jne', 'jz', 'jnz', 'cmp', 'test', 'add', 'sub', 'xor', 'and', 'or', 'syscall', 'int', 'section', 'global', 'bits']),
+  nasm: new Set(['mov', 'lea', 'push', 'pop', 'call', 'ret', 'jmp', 'je', 'jne', 'jz', 'jnz', 'cmp', 'test', 'add', 'sub', 'xor', 'and', 'or', 'syscall', 'int', 'section', 'global', 'bits']),
+}
+
+function highlightSourceLine(line: string, lang: string): string {
+  const keywords = SOURCE_KEYWORDS[lang]
+  if (!keywords) return escapeHtml(line)
+  const tokenPattern = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*$|\/\/.*$|\b0[xX][\da-fA-F]+\b|\b\d+\b|\b[A-Za-z_][A-Za-z_\d]*\b/g
+  let result = ''
+  let cursor = 0
+  for (const match of line.matchAll(tokenPattern)) {
+    const token = match[0]
+    const index = match.index ?? 0
+    result += escapeHtml(line.slice(cursor, index))
+    let cls = ''
+    if (/^(?:"|'|`)/.test(token)) cls = 'tok-string'
+    else if (/^(?:#|\/\/)/.test(token)) cls = 'tok-comment'
+    else if (/^(?:0[xX][\da-fA-F]+|\d)/.test(token)) cls = 'tok-num'
+    else if (keywords.has(token)) cls = 'tok-keyword'
+    else if (/^(?:r(?:ax|bx|cx|dx|si|di|sp|bp|[0-9]+[dwb]?)|e(?:ax|bx|cx|dx|si|di|sp|bp)|[abcd][lhx])$/i.test(token)) cls = 'tok-type'
+    else if (line.slice(index + token.length).match(/^\s*\(/)) cls = 'tok-fn'
+    result += cls ? `<span class="${cls}">${escapeHtml(token)}</span>` : escapeHtml(token)
+    cursor = index + token.length
+  }
+  return result + escapeHtml(line.slice(cursor))
+}
+
 const LANG_LABELS: Record<string, string> = {
   c: 'C',
   h: 'C header',
@@ -246,7 +280,7 @@ const LANG_LABELS: Record<string, string> = {
   txt: 'Text',
 }
 
-function renderRichCodeFence(codeLines: string[], info: string): string {
+function renderRichCodeFence(codeLines: string[], info: string, copyable = false): string {
   const { lang, title, keys } = parseFenceInfo(info)
   const total = Math.max(1, codeLines.length)
   const gutter = String(total).length
@@ -255,7 +289,7 @@ function renderRichCodeFence(codeLines: string[], info: string): string {
 
   const highlighted = isC
     ? highlightC(codeLines)
-    : codeLines.map(line => escapeHtml(line))
+    : codeLines.map(line => highlightSourceLine(line, lang))
 
   const body = highlighted.map((html, index) => {
     const no = index + 1
@@ -266,8 +300,14 @@ function renderRichCodeFence(codeLines: string[], info: string): string {
   const titleHtml = title ? `<span class="code-cabinet-title">${escapeHtml(title)}</span>` : ''
   const keyHtml = keys.size ? '<span class="code-cabinet-keys">Key lines</span>' : ''
   const countLabel = `${total} ${total === 1 ? 'line' : 'lines'}`
+  const isOutput = ['text', 'txt', 'output', 'console'].includes(lang)
+  const actionHtml = copyable
+    ? isOutput
+      ? '<span class="lab-code-output-label">OUTPUT / REFERENCE</span>'
+      : `<button class="lab-code-copy" type="button" data-copy-code aria-label="Copy ${escapeHtml(label)} code">COPY</button>`
+    : ''
 
-  return `<figure class="code-cabinet" data-lang="${escapeHtml(lang)}" style="--code-gutter:${gutter}ch"><figcaption class="code-cabinet-head"><span class="code-cabinet-lang">${escapeHtml(label)}</span>${titleHtml}<span class="code-cabinet-meta">${keyHtml}<span class="code-cabinet-count">${countLabel}</span></span></figcaption><pre data-lang="${escapeHtml(lang)}"><code>${body}</code></pre></figure>`
+  return `<figure class="code-cabinet${copyable ? ' code-cabinet--lab' : ''}" data-lang="${escapeHtml(lang)}" style="--code-gutter:${gutter}ch"><figcaption class="code-cabinet-head"><span class="code-cabinet-lang">${escapeHtml(label)}</span>${titleHtml}<span class="code-cabinet-meta">${keyHtml}<span class="code-cabinet-count">${countLabel}</span></span>${actionHtml}</figcaption><pre data-lang="${escapeHtml(lang)}"><code>${body}</code></pre></figure>`
 }
 
 // Lightweight GFM -> HTML renderer. We intentionally avoid pulling in a
@@ -277,7 +317,7 @@ function renderRichCodeFence(codeLines: string[], info: string): string {
 // italic, links.
 function renderMarkdown(
   md: string,
-  options: { richCode?: boolean } = {},
+  options: { richCode?: boolean; copyable?: boolean } = {},
 ): { html: string; sections: Array<{ heading: string; level: number }>; excerpt: string } {
   const lines = md.replace(/\r\n/g, '\n').split('\n')
   const out: string[] = []
@@ -325,7 +365,7 @@ function renderMarkdown(
       } else {
         inCode = false
         if (options.richCode) {
-          out.push(renderRichCodeFence(codeBuf, codeLang))
+          out.push(renderRichCodeFence(codeBuf, codeLang, options.copyable))
         } else {
           const code = esc(codeBuf.join('\n'))
           out.push(`<pre data-lang="${esc(codeLang)}"><code data-lang="${esc(codeLang)}">${code}</code></pre>`)
@@ -479,7 +519,7 @@ function parseMetadata(md: string) {
   // (VT journey tables always carry the month/year the binary was achieved).
   const head = md.split('\n').slice(0, 60).join('\n')
   const dateMatch = head.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+202\d/i)
-  const dateLabel = dateMatch ? `${dateMatch[1]} ${dateMatch[2]}` : '2026'
+  const dateLabel = dateMatch ? `${dateMatch[1]} ${dateMatch[2]}` : 'Date unavailable'
 
   // Tags: split category plus level plus a "stage" tag.
   const tags = new Set<string>()
@@ -499,6 +539,164 @@ function parseMetadata(md: string) {
     prerequisites, mitre, vtScore, dateLabel,
     tags: Array.from(tags), categories,
     vtScoreClean: /0\/76/.test(vtScore),
+  }
+}
+
+type MarkdownSection = { heading: string; markdown: string; body: string }
+
+function splitLevelTwoSections(md: string): { preamble: string; sections: MarkdownSection[] } {
+  const lines = md.replace(/\r\n/g, '\n').split('\n')
+  const preamble: string[] = []
+  const sections: MarkdownSection[] = []
+  let currentHeading = ''
+  let currentLines: string[] = []
+  let inFence = false
+
+  const saveCurrent = () => {
+    if (!currentHeading) return
+    const body = currentLines.join('\n').trim()
+    sections.push({ heading: currentHeading, body, markdown: `## ${currentHeading}\n\n${body}`.trim() })
+  }
+
+  for (const line of lines) {
+    if (!inFence) {
+      const heading = line.match(/^##\s+(.+)$/)
+      if (heading) {
+        saveCurrent()
+        currentHeading = heading[1].trim()
+        currentLines = []
+        continue
+      }
+    }
+
+    if (currentHeading) currentLines.push(line)
+    else preamble.push(line)
+    if (line.startsWith('```')) inFence = !inFence
+  }
+  saveCurrent()
+  return { preamble: preamble.join('\n').trim(), sections }
+}
+
+function splitLevelThreeSections(md: string): { preamble: string; sections: MarkdownSection[] } {
+  const lines = md.replace(/\r\n/g, '\n').split('\n')
+  const preamble: string[] = []
+  const sections: MarkdownSection[] = []
+  let currentHeading = ''
+  let currentLines: string[] = []
+  let inFence = false
+
+  const saveCurrent = () => {
+    if (!currentHeading) return
+    const body = currentLines.join('\n').trim()
+    sections.push({ heading: currentHeading, body, markdown: `### ${currentHeading}\n\n${body}`.trim() })
+  }
+
+  for (const line of lines) {
+    if (!inFence) {
+      const heading = line.match(/^###\s+(.+)$/)
+      if (heading) {
+        saveCurrent()
+        currentHeading = heading[1].trim()
+        currentLines = []
+        continue
+      }
+    }
+
+    if (currentHeading) currentLines.push(line)
+    else preamble.push(line)
+    if (line.startsWith('```')) inFence = !inFence
+  }
+  saveCurrent()
+  return { preamble: preamble.join('\n').trim(), sections }
+}
+
+function recreationPhase(heading: string): CtfRecreationStep['phase'] | null {
+  const title = heading.replace(/^\d+(?:\.\d+)*\.?\s*/, '').toLowerCase()
+  if (/successful|observed|final result|final results|verification|goodbye|success output/.test(title)) return 'verify'
+  if (/reconnaissance|environment.*inspection|initial inspection|static analysis|reverse engineering|binary analysis|stack layout analysis|identifying.*address|calculating.*offset|target reconnaissance/.test(title)) return 'inspect'
+  if (/solution|proof of concept|exploit implementation|exploit development|building the exploit|automating the attempts|running the exploit|^execution$|^exploitation$|reproduction guide|practice lab|^execute$|^run it$|final exploit parameters/.test(title)) return 'execute'
+  return null
+}
+
+function recreationStepTitle(heading: string, phase: CtfRecreationStep['phase'], slug: string): string {
+  const title = heading.replace(/^\d+(?:\.\d+)*\.?\s*/, '').toLowerCase()
+  if (slug === 'stage-15-basic-shellcode' && title === 'solution') return 'Submit the documented flag-reading payload'
+  if (phase === 'verify') return 'Verify the result'
+  if (phase === 'inspect') {
+    if (/stack layout|offset/.test(title)) return 'Measure the stack layout'
+    if (/static analysis|reverse engineering|binary analysis/.test(title)) return 'Inspect the challenge binary'
+    if (/identifying/.test(title)) return 'Locate the target function'
+    return 'Inspect the challenge environment'
+  }
+  if (/solution/.test(title)) return 'Run the documented solution'
+  if (/proof of concept|poc/.test(title)) return 'Run the complete proof of concept'
+  if (/exploit implementation|exploit development|building the exploit/.test(title)) return 'Build the documented exploit'
+  if (/automating/.test(title)) return 'Run the documented attempts'
+  if (/reproduction guide/.test(title)) return 'Recreate the challenge procedure'
+  if (/practice lab/.test(title)) return 'Run the practice lab'
+  return 'Execute the documented procedure'
+}
+
+function buildCtfViews(rawMarkdown: string, originalHtml: string, entry: Pick<ArchiveEntry, 'slug' | 'moduleName' | 'platform' | 'binary'>): { theoryHtml: string; recreationSteps: CtfRecreationStep[] } {
+  const { preamble, sections } = splitLevelTwoSections(rawMarkdown)
+  const setupStep: CtfRecreationStep = {
+    phase: 'setup',
+    title: 'Prepare the challenge environment',
+    html: `<p>Use the documented ${escapeHtml(entry.moduleName)} environment (${escapeHtml(entry.platform)}) and target <code>${escapeHtml(entry.binary || 'not specified')}</code>.</p>`,
+  }
+  const sectionSteps = sections.flatMap(section => {
+    const phase = recreationPhase(section.heading)
+    if (!phase || !section.body) return []
+    const html = renderMarkdown(section.body, { richCode: true, copyable: true }).html
+    return [{
+      phase,
+      title: recreationStepTitle(section.heading, phase, entry.slug),
+      html: entry.slug === 'stage-15-basic-shellcode' && /^solution$/i.test(section.heading)
+        ? `${html}<p class="lab-evidence-note"><strong>Verification status:</strong> the source walkthrough does not include a successful flag output for this payload. It identifies the flag-reading code as unverified; the reproduction below verifies only an exit-shellcode smoke test.</p>`
+        : html,
+    }]
+  })
+
+  // Stage 15's verified reproduction is a level-three section nested in its
+  // research article. Promote that exact procedure into the lab sequence and
+  // keep the surrounding analysis in Theory.
+  const nestedReproduction = entry.slug === 'stage-15-basic-shellcode'
+    ? sections.flatMap(parent => {
+        const nested = splitLevelThreeSections(parent.body)
+        return nested.sections
+          .filter(section => /complete reproduction guide/i.test(section.heading))
+          .map(section => ({
+            phase: 'execute' as const,
+            title: 'Reproduce the verified shellcode smoke test',
+            html: renderMarkdown(section.body, { richCode: true, copyable: true }).html,
+          }))
+      })
+    : []
+  const recreationSteps = entry.slug === 'stage-15-basic-shellcode'
+    ? [setupStep, ...nestedReproduction, ...sectionSteps]
+    : [setupStep, ...sectionSteps]
+
+  // The full write-up remains available as Theory, while dedicated solution
+  // and execution sections move into the practical lab view.
+  const theoryMarkdown = [
+    preamble.replace(/^#\s+[^\n]+\n*/, ''),
+    ...sections.flatMap(section => {
+      if (section.heading.toLowerCase() === 'module metadata' || recreationPhase(section.heading) === 'execute') return []
+      if (entry.slug !== 'stage-15-basic-shellcode') return [section.markdown]
+      const nested = splitLevelThreeSections(section.body)
+      const removable = nested.sections.some(child => /complete reproduction guide/i.test(child.heading))
+      if (!removable) return [section.markdown]
+      const remainingBody = [
+        nested.preamble,
+        ...nested.sections.filter(child => !/complete reproduction guide/i.test(child.heading)).map(child => child.markdown),
+      ].filter(Boolean).join('\n\n')
+      return [`## ${section.heading}\n\n${remainingBody}`]
+    }),
+  ].filter(Boolean).join('\n\n')
+
+  return {
+    theoryHtml: theoryMarkdown ? renderMarkdown(theoryMarkdown, { richCode: true }).html : originalHtml,
+    recreationSteps,
   }
 }
 
@@ -537,6 +735,9 @@ export function getAllEntries(): ArchiveEntry[] {
     }
 
     const { html, sections, excerpt } = renderMarkdown(raw, { richCode: true })
+    const ctfViews = isCtfEntry({ category: meta.category })
+      ? buildCtfViews(raw, html, meta)
+      : { theoryHtml: html, recreationSteps: [] as CtfRecreationStep[] }
 
     return {
       slug,
@@ -559,6 +760,8 @@ export function getAllEntries(): ArchiveEntry[] {
       dateLabel: meta.dateLabel,
       rawMarkdown: raw,
       rawHtml: html,
+      theoryHtml: ctfViews.theoryHtml,
+      recreationSteps: ctfViews.recreationSteps,
       excerpt,
       sections,
     }
@@ -658,7 +861,7 @@ function parseResearchMetadata(md: string) {
     series: normalizeSeries(get('Series')),
     sourceLabel: get('Source'),
     sourceUrl: get('Source URL'),
-    dateLabel: get('Date') || '2026',
+    dateLabel: get('Date') || 'Date unavailable',
   }
 }
 

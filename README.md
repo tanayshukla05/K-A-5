@@ -39,7 +39,8 @@ syntax-highlighter bundle.
 ```
 .
 ├── content/
-│   └── learning-paths/      # Markdown entries — drop new .md files here
+│   ├── learning-paths/      # Walkthroughs and learning-path articles
+│   └── research-notes/      # Curated long-form notes
 ├── public/
 │   ├── emulatorjs/          # Self-hosted EmulatorJS runtime (cabinet 02)
 │   ├── multihero/           # MultiHero WASM web build (cabinet 01)
@@ -56,6 +57,8 @@ syntax-highlighter bundle.
 │   │   ├── globals.css      # Theme, loader animations, app shell styling
 │   │   ├── robots.ts        # /robots.txt
 │   │   ├── sitemap.ts       # /sitemap.xml
+│   │   ├── stage/[slug]/    # Static, server-rendered learning-path articles
+│   │   ├── research/[slug]/ # Static, server-rendered research notes
 │   │   └── rss.xml/
 │   │       └── route.ts     # /rss.xml
 │   ├── components/
@@ -70,6 +73,7 @@ syntax-highlighter bundle.
 │       ├── router.ts        # Hash-based client router
 │       ├── entry-group.ts   # learning-path vs CTF series helper
 │       ├── links.ts         # LINKS directory (user-editable)
+│       ├── site-url.ts      # Validated canonical production origin
 │       └── rhymes.ts        # Loading-screen rhyme pool + no-repeat picker
 ├── next.config.ts
 ├── postcss.config.mjs
@@ -107,17 +111,20 @@ To add a new entry to the archive:
    like `Module Name`, `Level`, `Estimated Time`, `Category`, `Platform`,
    `Binary`, `VT Score`, and optionally `Prerequisites`, `MITRE ATT&CK`.
 
-That's it. The new entry will automatically appear on the homepage, in the
-archive index, in the tag and category pages, in the search index, in the
-sitemap, and in the RSS feed.
+That's it. The new entry appears in the archive and search index and is
+included in the RSS feed.
+
+Research notes live in `content/research-notes/`. Each note uses a `Series`,
+`Source`, `Source URL`, and `Date` metadata table to populate the Research
+Notes sub-menus and attribution.
 
 ### Where entries appear
 
 The archive has two top-level entry menus:
 
-- **Archive** menu — the shellcode-loader learning path (Stage 01–08).
-- **CTF Walkthroughs** menu — the pwn.college binary-exploitation,
-  race-condition, and kernel-exploitation walkthroughs.
+- **Archive** menu — learning-path entries that are not CTF walkthroughs.
+- **CTF Walkthroughs** menu — entries classified by their `Category` as
+  Binary Exploitation, Race Condition, or Kernel Exploitation.
 
 The menu is decided by the `Category` metadata field: any entry whose
 category contains `Binary Exploitation`, `Race Condition`, or `Kernel
@@ -126,9 +133,8 @@ the Archive index. Inside the pwn.college tab, that same field selects the
 Binary Exploitation, Race Condition, or Kernel Exploitation sub-menu.
 Prev/next links on entry pages stay inside their own series and sub-menu.
 
-Three index sections — Research Notes, Cheat Sheets, and File Archive — are
-kept in the menu but are intentionally empty for now: they render their
-"no content" states until real entries are published for them.
+Cheat Sheets and My Apps render empty states until content is added. Research
+Notes are populated from `content/research-notes/`.
 
 ---
 
@@ -157,12 +163,19 @@ license and character notices live at `public/multihero/multihero-web/NOTICE.md`
 3. In **Project → Settings → Git**, enable Git Large File Storage so Vercel
    pulls the media tracked by `.gitattributes`, then redeploy.
 4. Set `NEXT_PUBLIC_SITE_URL` in **Project → Settings → Environment
-   Variables** to the deployed domain. `/sitemap.xml` and `/rss.xml` use it.
+   Variables** if the production domain differs from `https://k-a-5.vercel.app`.
+   Metadata, `/robots.txt`, the sitemap, and RSS all use this origin.
 
-Use Vercel's Git integration for this asset-heavy repository. Direct CLI
-uploads are size-limited and may reject the full project. Vercel's Hobby
-plan currently allows 100 MB of source files per CLI deployment; Git
-integration can fetch the required Git LFS objects during checkout.
+The site can remain on Vercel while using PostHog Cloud for section-level
+analytics. Create a PostHog project and set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`
+and `NEXT_PUBLIC_POSTHOG_HOST` for the Production environment in Vercel, then
+redeploy. Leave the token blank to disable tracking. The integration records
+page views with hash routes preserved, while click autocapture, persistent
+browser storage, person profiles, and session recordings are disabled. View
+the page-view breakdown in PostHog's Product Analytics dashboard.
+
+Use Vercel's Git integration for this asset-heavy repository and make sure
+the checkout includes the Git LFS objects required by the build.
 
 ### Node.js host or VPS
 
@@ -174,9 +187,11 @@ npm run build
 npm start
 ```
 
-The start script serves the production site on port 3000. Put it behind a
-TLS-enabled reverse proxy. `STATIC_EXPORT=1` is for the Android Capacitor
+The start script defaults to port 3000 and respects the host's `PORT` value.
+Put it behind a TLS-enabled reverse proxy. `STATIC_EXPORT=1` is for the Android Capacitor
 package only; use the normal build above for a hosted website.
+
+Before releasing, run `npm run lint`, `npm run typecheck`, and `npm run build`.
 
 ---
 
@@ -243,13 +258,15 @@ silhouette to pure white on each jolt.
 ## SEO
 
 - `/robots.txt` — auto-generated, allows all crawlers
-- `/sitemap.xml` — auto-generated, includes every entry
+- `/sitemap.xml` — canonical home page plus every learning-path and research article
 - `/rss.xml` — RSS 2.0 feed of all entries
 - Open Graph + Twitter Card metadata in `<head>`
 - Canonical URLs, theme-color, viewport
 
-Set `NEXT_PUBLIC_SITE_URL` (see `.env.example`) to your deployment URL so
-the sitemap and RSS links point at your real domain.
+The interactive archive uses URL fragments (`/#/...`), and its content also
+has server-rendered article URLs at `/stage/<slug>` and `/research/<slug>`.
+These article pages are included in the sitemap and RSS links. Set
+`NEXT_PUBLIC_SITE_URL` (see `.env.example`) when using a custom domain.
 
 ---
 

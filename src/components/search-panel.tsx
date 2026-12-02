@@ -23,7 +23,6 @@ const SITE_PAGES: PageItem[] = [
   { title: 'Learning Paths', description: 'Archive stages, walkthroughs, CTF, binary exploitation, malware analysis', route: { name: 'archive' } },
   { title: 'Research Notes', description: 'Long-form exploit development and malware development notes and courses', route: { name: 'research' } },
   { title: 'Cheat Sheets', description: 'Quick reference commands and technical notes explorer.exe wslpath extracted', route: { name: 'cheatsheets' } },
-  { title: 'File Archive', description: 'Downloadable binaries, files, and artifacts', route: { name: 'files' } },
   { title: 'Games', description: 'MultiHero, Super Nintendo, SNES games and playable browser games', route: { name: 'games' } },
   { title: 'Clipped', description: 'Gameplay videos and clips clip1_0001.mp4 clip_0002.mp4 clip_0003.mp4 CA_clip_0001.mp4 CA_clip_0002.mp4', route: { name: 'clipped' } },
   { title: 'Links', description: 'Curated external websites, tools, and references', route: { name: 'links' } },

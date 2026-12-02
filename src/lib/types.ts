@@ -24,8 +24,16 @@ export type ArchiveEntry = {
   dateLabel: string
   rawMarkdown: string
   rawHtml: string
+  theoryHtml: string
+  recreationSteps: CtfRecreationStep[]
   excerpt: string
   sections: Array<{ heading: string; level: number }>
+}
+
+export type CtfRecreationStep = {
+  phase: 'setup' | 'inspect' | 'execute' | 'verify'
+  title: string
+  html: string
 }
 
 export type TagCount = { tag: string; count: number }

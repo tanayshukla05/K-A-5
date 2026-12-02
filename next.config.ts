@@ -34,7 +34,8 @@ const securityHeaders = [
       "font-src 'self'",
       // blob: : EmulatorJS runs its core loader, compression workers and
       // save-state plumbing from in-memory blob URLs. Nothing leaves the device.
-      "connect-src 'self' blob:",
+      // PostHog receives page-view events only; SDK capture is bundled locally.
+      "connect-src 'self' blob: https://*.posthog.com",
       // compression workers (zip/7z) are created from blob URLs
       "worker-src 'self' blob:",
       "object-src 'none'",
@@ -110,6 +111,9 @@ const STATIC_EXPORT = process.env.STATIC_EXPORT === "1";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The app is commonly opened at 127.0.0.1 while Next starts on localhost.
+  // Permit that loopback hostname for development HMR resources.
+  allowedDevOrigins: ["127.0.0.1"],
   ...(STATIC_EXPORT
     ? { output: "export" as const }
     : {
@@ -143,10 +147,8 @@ const nextConfig: NextConfig = {
   // include them so any server execution of these routes (e.g. on-demand
   // revalidation on Vercel) always has the Markdown available.
   outputFileTracingIncludes: {
-    "/": ["./content/learning-paths/**/*.md"],
-    "/rss.xml": ["./content/learning-paths/**/*.md"],
-    "/sitemap.xml": ["./content/learning-paths/**/*.md"],
-    "/robots.txt": ["./content/learning-paths/**/*.md"],
+    "/": ["./content/learning-paths/**/*.md", "./content/research-notes/**/*.md"],
+    "/rss.xml": ["./content/learning-paths/**/*.md", "./content/research-notes/**/*.md"],
   },
 };
 

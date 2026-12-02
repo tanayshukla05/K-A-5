@@ -52,6 +52,8 @@ export type ArchiveLink = {
     | 'secret-club'
     | 'zerozero-sec'
     | 'wetw0rk'
+    | 'malpedia'
+    | 'ka5'
     | 'ascii'
 }
 
@@ -79,6 +81,12 @@ export const LINKS: ArchiveLink[] = [
     url: 'https://github.com/tanayshukla05',
     note: 'tanayshukla05',
     variant: 'terminal',
+  },
+  {
+    label: 'K-A-5',
+    url: 'https://k-a-5.vercel.app/',
+    note: 'Knowledge Archive · Vercel deployment',
+    variant: 'ka5',
   },
   {
     label: 'ASCII Magic',
@@ -114,6 +122,12 @@ export const LINKS: ArchiveLink[] = [
     url: 'https://maldev.nl/posts/malware-lab/',
     note: 'maldev.nl — building a malware analysis lab',
     variant: 'typewriter',
+  },
+  {
+    label: 'Malpedia Library',
+    url: 'https://malpedia.caad.fkie.fraunhofer.de/library',
+    note: 'Malware family and threat actor reference library',
+    variant: 'malpedia',
   },
   {
     label: 'ZYGRAX',

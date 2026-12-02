@@ -21,14 +21,21 @@
  *     explicitly downloads from the poster card — not an asset to cache)
  *   - /app-update.json (the Android shell's own update manifest)
  */
-const CACHE = 'knowledge-archive-v1';
+const CACHE = 'knowledge-archive-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(Promise.all([
+    self.clients.claim(),
+    caches.keys().then((keys) => Promise.all(
+      keys
+        .filter((key) => key.startsWith('knowledge-archive-') && key !== CACHE)
+        .map((key) => caches.delete(key)),
+    )),
+  ]));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -45,13 +52,18 @@ self.addEventListener('fetch', (event) => {
     caches.open(CACHE).then((cache) =>
       cache.match(req).then((hit) => {
         const refresh = fetch(req)
-          .then((res) => {
-            if (res && res.status === 200 && res.type === 'basic') {
-              cache.put(req, res.clone());
+          .then(async (res) => {
+            if (res.status === 200 && res.type === 'basic') {
+              try {
+                await cache.put(req, res.clone());
+              } catch {
+                // Storage may be full or unavailable; keep serving the response.
+              }
             }
             return res;
           })
           .catch(() => hit);
+        event.waitUntil(refresh.then(() => undefined));
         return hit || refresh;
       })
     )

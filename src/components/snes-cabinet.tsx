@@ -31,9 +31,9 @@ type ShelfGame = {
   artwork: string | null
 }
 
-export function SnesCabinet({ initialQuery = '' }: { initialQuery?: string }) {
+export function SnesCabinet({ focusGame = '' }: { focusGame?: string }) {
   const [shelf, setShelf] = useState<ShelfGame[]>([])
-  const [query, setQuery] = useState(initialQuery)
+  const [query, setQuery] = useState('')
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [game, setGame] = useState<ShelfGame | null>(null)
   const [booted, setBooted] = useState(false)
@@ -69,22 +69,21 @@ export function SnesCabinet({ initialQuery = '' }: { initialQuery?: string }) {
   }, [])
 
   useEffect(() => {
-    if (!initialQuery || query.trim().toLocaleLowerCase() !== initialQuery.trim().toLocaleLowerCase()) return
-    const selected = shelf.find((item) => item.title.toLocaleLowerCase() === initialQuery.trim().toLocaleLowerCase())
+    if (!focusGame) return
+    const selectedGame = shelf.find((item) => item.title.toLocaleLowerCase() === focusGame.trim().toLocaleLowerCase())
+    if (!selectedGame) return
+    const selected = gameButtonsRef.current.get(selectedGame.id)
     if (!selected) return
     const frame = requestAnimationFrame(() => {
-      gameButtonsRef.current.get(selected.id)?.focus({ preventScroll: true })
+      selected.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      selected.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
-  }, [initialQuery, query, shelf])
+  }, [focusGame, shelf])
 
   const normalizedQuery = query.trim().toLocaleLowerCase()
-  const normalizedInitial = initialQuery.trim().toLocaleLowerCase()
-  const exactInitialGameSelected = Boolean(normalizedInitial && normalizedQuery === normalizedInitial &&
-    shelf.some((item) => item.title.toLocaleLowerCase() === normalizedInitial))
-  const visibleShelf = shelf.filter((item) => exactInitialGameSelected
-    ? item.title.toLocaleLowerCase() === normalizedInitial
-    : item.title.toLocaleLowerCase().includes(normalizedQuery))
+  const visibleShelf = shelf.filter((item) => item.title.toLocaleLowerCase().includes(normalizedQuery))
+  const normalizedFocusGame = focusGame.trim().toLocaleLowerCase()
 
   /* boot the loader exactly once per mounted container */
   useEffect(() => {
@@ -146,7 +145,7 @@ export function SnesCabinet({ initialQuery = '' }: { initialQuery?: string }) {
               <li key={g.id}>
                 <button
                   type="button"
-                  className="snes-shelf-item"
+                  className={`snes-shelf-item${g.title.toLocaleLowerCase() === normalizedFocusGame ? ' snes-shelf-item--searched' : ''}`}
                   ref={(element) => {
                     if (element) gameButtonsRef.current.set(g.id, element)
                     else gameButtonsRef.current.delete(g.id)

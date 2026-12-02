@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { BackgroundVideo } from "@/components/bg-video";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,6 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   title: "Pandit Tanay Shukla Ji Maharaj — Knowledge Archive",
   description:
     "A personal knowledge archive publishing blogs, CTF walkthroughs, research notes, cheat sheets, and downloadable files.",
@@ -42,6 +45,7 @@ export const metadata: Metadata = {
     title: "Pandit Tanay Shukla Ji Maharaj — Knowledge Archive",
     description:
       "A personal knowledge archive publishing blogs, CTF walkthroughs, research notes, cheat sheets, and downloadable files.",
+    url: SITE_URL,
     siteName: "Knowledge Archive",
     type: "website",
   },

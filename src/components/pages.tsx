@@ -21,6 +21,14 @@ import { SnesCabinet } from '@/components/snes-cabinet'
 import { LogoMotion } from '@/components/logo-motion'
 type NavFn = (route: Route) => void
 
+function highlightShukla(text: string) {
+  return text.split(/(shukla)/ig).map((part, index) =>
+    part.toLowerCase() === 'shukla'
+      ? <span className="title-orange" key={index}>{part}</span>
+      : part,
+  )
+}
+
 /* ============================================================
    HOME — intentionally minimal: the poster card is the page.
    ============================================================ */
@@ -51,26 +59,17 @@ export function HomePage() {
    ABOUT
    ============================================================ */
 export function AboutPage({ navigate }: { navigate: NavFn }) {
-  // Intentionally empty — no about prose published. The only content is
-  // the LinkedIn profile link.
   return (
-    <div className="archive-container">
-      <button type="button" className="back-link" onClick={() => navigate({ name: 'home' })}>
+    <div className="archive-container about-page">
+      <button type="button" className="back-link about-page-back" onClick={() => navigate({ name: 'home' })}>
         ← Back
       </button>
-      <div className="archive-eyebrow">ABOUT</div>
-      <h1 className="archive-title">About <span className="title-orange">SHUKLA</span> ?</h1>
-
-      <div style={{ marginTop: '2rem' }}>
-        <a
-          className="back-link"
-          href="https://www.linkedin.com/in/tanay-shukla-23198a334/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          LinkedIn Profile →
-        </a>
-      </div>
+      {process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && (
+        <p className="analytics-disclosure">
+          This site sends page views to PostHog to understand which sections and articles are opened. It does not record clicks or session replays.
+        </p>
+      )}
+      <h1 className="archive-title about-page-title">About <span className="title-orange">SHUKLA</span> ?</h1>
     </div>
   )
 }
@@ -282,6 +281,10 @@ export function StagePage({ slug, navigate }: { slug: string; navigate: NavFn })
   const prev = idx > 0 ? series[idx - 1] : null
   const next = idx < series.length - 1 ? series[idx + 1] : null
 
+  if (isCtfEntry(entry)) {
+    return <CtfStageDetail key={entry.slug} entry={entry} prev={prev} next={next} navigate={navigate} />
+  }
+
   return (
     <div className="archive-container">
       <button
@@ -345,6 +348,224 @@ export function StagePage({ slug, navigate }: { slug: string; navigate: NavFn })
         </footer>
       </article>
     </div>
+  )
+}
+
+type WalkthroughMode = 'theory' | 'recreation'
+
+function CtfStageDetail({
+  entry,
+  prev,
+  next,
+  navigate,
+}: {
+  entry: ArchiveEntry
+  prev: ArchiveEntry | null
+  next: ArchiveEntry | null
+  navigate: NavFn
+}) {
+  const [mode, setMode] = useState<WalkthroughMode>('theory')
+  const tabRefs = useRef<Partial<Record<WalkthroughMode, HTMLButtonElement>>>({})
+  const panelId = `ctf-walkthrough-panel-${entry.slug}`
+
+  function selectByKeyboard(event: React.KeyboardEvent<HTMLButtonElement>, current: WalkthroughMode) {
+    const nextMode = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+      ? current === 'theory' ? 'recreation' : 'theory'
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+        ? current === 'theory' ? 'recreation' : 'theory'
+        : event.key === 'Home'
+          ? 'theory'
+          : event.key === 'End'
+            ? 'recreation'
+            : null
+    if (!nextMode) return
+    event.preventDefault()
+    setMode(nextMode)
+    window.requestAnimationFrame(() => tabRefs.current[nextMode]?.focus())
+  }
+
+  const tabs: Array<{ id: WalkthroughMode; label: string; detail: string }> = [
+    { id: 'theory', label: 'Theory', detail: 'Understand the mechanism' },
+    { id: 'recreation', label: 'Recreation', detail: 'Run the documented lab' },
+  ]
+
+  return (
+    <div className="archive-container ctf-walkthrough-page">
+      <button type="button" className="back-link" onClick={() => navigate({ name: 'ctf', topic: ctfTopicOf(entry) })}>
+        ← Back to CTF Walkthroughs
+      </button>
+
+      <article>
+        <header className="article-head ctf-walkthrough-head">
+          <div className="article-stage">{entry.stage} · {entry.dateLabel}</div>
+          <h1 className="article-title">{entry.title}</h1>
+          <div className="ctf-walkthrough-origin">{entry.subtitle} — {entry.moduleName}</div>
+          <div className="article-meta-grid">
+            <MetaCell label="Level" value={entry.level} />
+            <MetaCell label="Category" value={entry.category} />
+            <MetaCell label="Platform" value={entry.platform} />
+            <MetaCell label="Binary" value={entry.binary} />
+            {entry.estimatedTime && <MetaCell label="Estimated Time" value={entry.estimatedTime} />}
+            {entry.vtScore && <MetaCell label="VT Score" value={entry.vtScore} highlight={entry.vtScoreClean} />}
+            {entry.prerequisites && <MetaCell label="Prerequisites" value={entry.prerequisites} />}
+            {entry.mitre && <MetaCell label="MITRE ATT&CK" value={entry.mitre} />}
+          </div>
+        </header>
+
+        <div className="ctf-walkthrough-tabs" role="tablist" aria-label={`${entry.stage}: walkthrough mode`}>
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              ref={node => { if (node) tabRefs.current[tab.id] = node; else delete tabRefs.current[tab.id] }}
+              id={`${panelId}-tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={mode === tab.id}
+              aria-controls={panelId}
+              tabIndex={mode === tab.id ? 0 : -1}
+              className={`ctf-walkthrough-tab${mode === tab.id ? ' is-active' : ''}`}
+              onClick={() => setMode(tab.id)}
+              onKeyDown={event => selectByKeyboard(event, tab.id)}
+            >
+              <span className="ctf-walkthrough-tab-label">{tab.label}</span>
+              <span className="ctf-walkthrough-tab-detail">{tab.detail}</span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          className="ctf-walkthrough-panel"
+          id={panelId}
+          role="tabpanel"
+          aria-labelledby={`${panelId}-tab-${mode}`}
+          tabIndex={0}
+        >
+          {mode === 'theory' ? (
+            <div className="ctf-theory-view ctf-view-enter" key="theory">
+              <div className="ctf-view-heading">
+                <span>TECHNICAL DOCUMENTATION</span>
+                <strong>How it works</strong>
+              </div>
+              <div className="article-prose ctf-theory-prose" dangerouslySetInnerHTML={{ __html: entry.theoryHtml }} />
+            </div>
+          ) : (
+            <RecreationView entry={entry} key="recreation" />
+          )}
+        </div>
+
+        <StageNavigation prev={prev} next={next} navigate={navigate} />
+      </article>
+    </div>
+  )
+}
+
+function RecreationView({ entry }: { entry: ArchiveEntry }) {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    const copyCode = async (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const button = target.closest<HTMLButtonElement>('[data-copy-code]')
+      if (!button || !root.contains(button)) return
+      const code = button.closest('figure')?.querySelector('code')
+      if (!code) return
+      const lineNodes = Array.from(code.querySelectorAll('.code-line-text'))
+      const text = lineNodes.length
+        ? lineNodes.map(line => line.textContent ?? '').join('\n')
+        : code.textContent ?? ''
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text)
+        } else {
+          const textarea = document.createElement('textarea')
+          textarea.value = text
+          textarea.style.position = 'fixed'
+          textarea.style.opacity = '0'
+          document.body.appendChild(textarea)
+          textarea.select()
+          const copied = document.execCommand('copy')
+          textarea.remove()
+          if (!copied) throw new Error('Clipboard copy failed')
+        }
+        button.textContent = 'COPIED'
+        button.setAttribute('aria-label', 'Copied code to clipboard')
+      } catch {
+        button.textContent = 'COPY FAILED'
+        button.setAttribute('aria-label', 'Copy failed')
+      }
+      window.setTimeout(() => {
+        if (!button.isConnected) return
+        button.textContent = 'COPY'
+        button.setAttribute('aria-label', 'Copy code')
+      }, 1600)
+    }
+
+    root.addEventListener('click', copyCode)
+    return () => root.removeEventListener('click', copyCode)
+  }, [entry.slug])
+
+  const phaseLabels = {
+    setup: 'SETUP',
+    inspect: 'INSPECT',
+    execute: 'EXECUTE',
+    verify: 'VERIFY',
+  } as const
+
+  return (
+    <div className="ctf-recreation-view ctf-view-enter" ref={rootRef}>
+      <div className="ctf-view-heading ctf-view-heading--lab">
+        <span>HANDS-ON CHALLENGE</span>
+        <strong>Reproduce the result</strong>
+      </div>
+
+      <div className="lab-context" aria-label="Challenge environment">
+        <div><span>ENVIRONMENT</span><strong>{entry.moduleName} · {entry.platform}</strong></div>
+        <div><span>TARGET</span><code>{entry.binary || 'Challenge binary not specified'}</code></div>
+      </div>
+
+      {entry.recreationSteps.length > 0 ? (
+        <div className="lab-step-list">
+          {entry.recreationSteps.map((step, index) => (
+            <section className={`lab-step lab-step--${step.phase}`} key={`${step.phase}-${step.title}-${index}`}>
+              <header className="lab-step-head">
+                <span className="lab-step-number">{String(index + 1).padStart(2, '0')}</span>
+                <span className="lab-step-phase">{phaseLabels[step.phase]}</span>
+                <h2>{step.title}</h2>
+              </header>
+              <div className="article-prose ctf-recreation-content" dangerouslySetInnerHTML={{ __html: step.html }} />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p className="lab-source-note">The source walkthrough does not include a separate, verified recreation procedure for this stage.</p>
+      )}
+    </div>
+  )
+}
+
+function StageNavigation({ prev, next, navigate }: { prev: ArchiveEntry | null; next: ArchiveEntry | null; navigate: NavFn }) {
+  return (
+    <footer className="ctf-stage-navigation">
+      <div>
+        {prev && (
+          <button type="button" className="back-link" onClick={() => navigate({ name: 'stage', slug: prev.slug })}>
+            ← {prev.stage}: {prev.title}
+          </button>
+        )}
+      </div>
+      <div>
+        {next && (
+          <button type="button" className="back-link" onClick={() => navigate({ name: 'stage', slug: next.slug })}>
+            {next.stage}: {next.title} →
+          </button>
+        )}
+      </div>
+    </footer>
   )
 }
 
@@ -687,137 +908,10 @@ export function CheatsheetsPage({ navigate }: { navigate: NavFn }) {
   )
 }
 
-const MALWARE_TECHNIQUE_GROUPS = [
-  {
-    tactic: 'Reconnaissance', id: 'TA0043',
-    goal: 'Information gathered before an operation begins.',
-    techniques: ['Victim organization research', 'Public information collection', 'Technical footprint mapping'],
-    watch: 'Unexpected scanning, lookalike domains, and unusual collection of public-facing details.',
-  },
-  {
-    tactic: 'Resource Development', id: 'TA0042',
-    goal: 'Resources prepared to support a later operation.',
-    techniques: ['Infrastructure acquisition', 'Staging malware or tools', 'Account and domain preparation'],
-    watch: 'Newly registered domains, suspicious certificates, and infrastructure with short lifetimes.',
-  },
-  {
-    tactic: 'Initial Access', id: 'TA0001',
-    goal: 'A foothold established on a target system or network.',
-    techniques: ['Phishing delivery', 'Trojanized software', 'Drive-by compromise', 'Removable media'],
-    watch: 'Attachment and download provenance, application reputation, and endpoint process ancestry.',
-  },
-  {
-    tactic: 'Execution', id: 'TA0002',
-    goal: 'Malicious instructions run in a target environment.',
-    techniques: ['Command and scripting interpreters', 'Native API execution', 'User execution', 'Shared modules and loaders'],
-    watch: 'Unexpected parent-child processes, rare interpreter use, and unsigned code loaded by trusted apps.',
-  },
-  {
-    tactic: 'Persistence', id: 'TA0003',
-    goal: 'Access maintained across logins, reboots, or interruptions.',
-    techniques: ['Autostart extensibility points', 'Scheduled tasks or jobs', 'System services', 'Event-triggered execution'],
-    watch: 'New autoruns, services, scheduled jobs, and changes to startup configuration.',
-  },
-  {
-    tactic: 'Privilege Escalation', id: 'TA0004',
-    goal: 'Higher permissions obtained to expand access.',
-    techniques: ['Abuse of access tokens', 'Permission or configuration abuse', 'Exploitation for privilege escalation'],
-    watch: 'Unexpected elevation, token changes, vulnerable driver loads, and privileged process creation.',
-  },
-  {
-    tactic: 'Stealth', id: 'TA0005',
-    goal: 'Activity made harder to distinguish from normal system behavior.',
-    techniques: ['Obfuscation or packing', 'Masquerading', 'Process injection', 'Signed binary proxy execution'],
-    watch: 'Unsigned or anomalous modules, mismatched file metadata, and memory execution without normal image loads.',
-  },
-  {
-    tactic: 'Defense Impairment', id: 'TA0112',
-    goal: 'Security controls, logging, or recovery capabilities disrupted.',
-    techniques: ['Impair defenses', 'Clear or alter logs', 'Disable or modify tools', 'Delete or inhibit recovery data'],
-    watch: 'Gaps in telemetry, service tampering, policy changes, and backup deletion events.',
-  },
-  {
-    tactic: 'Credential Access', id: 'TA0006',
-    goal: 'Authentication material sought or captured.',
-    techniques: ['Credential dumping', 'Input capture', 'Password guessing', 'Authentication material in files or stores'],
-    watch: 'Credential-store access by unusual processes, repeated failures, and anomalous authentication patterns.',
-  },
-  {
-    tactic: 'Discovery', id: 'TA0007',
-    goal: 'The environment mapped after access is gained.',
-    techniques: ['System and user discovery', 'Network and service discovery', 'Account and permission discovery', 'Security software discovery'],
-    watch: 'Bursts of inventory commands, directory queries, and host or service enumeration.',
-  },
-  {
-    tactic: 'Lateral Movement', id: 'TA0008',
-    goal: 'Access extended from one system to another.',
-    techniques: ['Remote services', 'Remote execution', 'Internal spearphishing', 'Use of valid accounts'],
-    watch: 'New remote logons, unusual administrative shares, and one host initiating access to many peers.',
-  },
-  {
-    tactic: 'Collection', id: 'TA0009',
-    goal: 'Information gathered and staged for an objective.',
-    techniques: ['Local data collection', 'Screen or audio capture', 'Clipboard data', 'Archive collected data'],
-    watch: 'Unusual access to sensitive files, bulk reads, and new archive creation in temporary locations.',
-  },
-  {
-    tactic: 'Command and Control', id: 'TA0011',
-    goal: 'A compromised system communicates with an operator or controller.',
-    techniques: ['Application-layer protocols', 'Encrypted channels', 'Proxy or relay use', 'Dead drop resolution'],
-    watch: 'Periodic outbound connections, rare destinations, and network flows that do not match the host role.',
-  },
-  {
-    tactic: 'Exfiltration', id: 'TA0010',
-    goal: 'Collected information moved outside the environment.',
-    techniques: ['Transfer over command and control', 'Transfer to cloud storage', 'Transfer over alternate protocols'],
-    watch: 'Unusual outbound volume, off-hours transfers, and sensitive data sent to new destinations.',
-  },
-  {
-    tactic: 'Impact', id: 'TA0040',
-    goal: 'Systems or data disrupted, altered, or destroyed.',
-    techniques: ['Data encryption for impact', 'Data destruction', 'Service interruption', 'Resource hijacking'],
-    watch: 'Rapid file changes, unexpected service stops, recovery failures, and sudden resource spikes.',
-  },
-] as const
-
-/* ============================================================
-   APPS / MALWARE BEHAVIOR ATLAS
-   ============================================================ */
+/* The My Apps destination is intentionally empty. */
 export function FilesPage({ navigate }: { navigate: NavFn }) {
-  return (
-    <div className="archive-container">
-      <button type="button" className="back-link" onClick={() => navigate({ name: 'home' })}>
-        ← Back
-      </button>
-      <div className="archive-eyebrow">RED TEAM / BLUE TEAM FIELD GUIDE</div>
-      <h1 className="archive-title">Malware Technique Atlas</h1>
-      <p className="archive-subtitle">
-        A behavior-first map for authorized exercises, threat analysis, and detection engineering.
-        Each entry pairs a high-level technique family with signals defenders can investigate.
-      </p>
-      <div className="malware-atlas-meta">
-        <span>ENTERPRISE BEHAVIOR MAP</span>
-        <span>{String(MALWARE_TECHNIQUE_GROUPS.length).padStart(2, '0')} TACTIC AREAS</span>
-        <a href="https://attack.mitre.org/matrices/enterprise/" target="_blank" rel="noreferrer">MITRE ATT&amp;CK ↗</a>
-      </div>
-      <div className="malware-atlas">
-        {MALWARE_TECHNIQUE_GROUPS.map((group, index) => (
-          <article className="malware-card" key={group.id}>
-            <div className="malware-card-top">
-              <span className="malware-card-index">{String(index + 1).padStart(2, '0')}</span>
-              <span className="malware-card-id">{group.id}</span>
-            </div>
-            <h2>{group.tactic}</h2>
-            <p className="malware-card-goal">{group.goal}</p>
-            <ul className="malware-techniques">
-              {group.techniques.map((technique) => <li key={technique}>{technique}</li>)}
-            </ul>
-            <div className="malware-watch"><span>DEFENDER LENS</span><p>{group.watch}</p></div>
-          </article>
-        ))}
-      </div>
-    </div>
-  )
+  void navigate
+  return null
 }
 
 /* ============================================================
@@ -832,16 +926,6 @@ export function GamesPage({ navigate, initialGame }: { navigate: NavFn; initialG
   /* cabinet 01 (MultiHero) stays powered off until the visitor clicks -
      the WASM build only downloads on click (~13 MB) */
   const [heroOn, setHeroOn] = useState(false)
-  const snesCabinetRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!initialGame) return
-    const frame = requestAnimationFrame(() => {
-      snesCabinetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [initialGame])
-
   return (
     <div className="archive-container games-room">
       <button type="button" className="back-link" onClick={() => navigate({ name: 'home' })}>
@@ -919,14 +1003,14 @@ export function GamesPage({ navigate, initialGame }: { navigate: NavFn; initialG
           the self-hosted EmulatorJS runtime; per-game attribution at
           public/roms/CREDITS.md.
           ============================================================ */}
-      <div ref={snesCabinetRef} className="game-cabinet game-cabinet--snes">
+      <div className="game-cabinet game-cabinet--snes">
         <div className="game-cab-head">
           <span className="game-num">02</span>
           <span className="game-cab-label">Super Nintendo</span>
           <span className="game-cab-note">games pre-installed · tap and play · nothing to bring</span>
         </div>
         <div className="game-screen">
-          <SnesCabinet key={initialGame ?? 'all-games'} initialQuery={initialGame} />
+          <SnesCabinet focusGame={initialGame} />
         </div>
         <div className="game-cab-foot">
           <span className="game-keys">SNES LIBRARY · SEARCH ALL INSTALLED CARTRIDGES · SAVE STATES + TOUCH CONTROLS · CREDITS AT /ROMS</span>
@@ -1045,12 +1129,24 @@ export function ClippedPage({ navigate }: { navigate: NavFn }) {
    is a distinct material with its own typography, texture,
    sparkle and hover behaviour (see .artifact--* in globals.css).
    ============================================================ */
+const LOGO_ALREADY_IN_ART = new Set([
+  'malpedia',
+  'wetw0rk',
+  'a13xp0p0v',
+  'maxwell-dulin',
+  'capt-meelo',
+  'hex-rays',
+  'secret-club',
+  'zerozero-sec',
+  'ka5',
+])
+
 function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
   const num = String(index + 1).padStart(2, '0')
   const variant = link.variant ?? 'seal'
   const siteHost = new URL(link.url).hostname.toLowerCase()
   const isOnion = siteHost.endsWith('.onion')
-  const hasOwnLogo = variant === 'wetw0rk'
+  const hasEmbeddedLogo = LOGO_ALREADY_IN_ART.has(variant)
   const githubOwner = siteHost === 'github.com'
     ? new URL(link.url).pathname.split('/').filter(Boolean)[0]
     : undefined
@@ -1059,17 +1155,31 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
     : `/link-art/logos-finished/${siteHost}.png`
   const [logoFailed, setLogoFailed] = useState(false)
   const logoWords = link.label.match(/[a-z0-9]+/gi) ?? [link.label]
+  const fallbackMarks: Record<string, string> = {
+    onion: 'O/M',
+    void: 'DMG',
+    darkroom: 'DRK',
+    catalog: 'D/I',
+    trapdoor: 'KLS',
+    forum: 'JF',
+    lantern: 'SWM',
+    zipper: 'ORE',
+    pic: 'PIC',
+    'doar-e': 'D/E',
+  }
   const logoMonogram = (logoWords.length > 1
     ? `${logoWords[0][0]}${logoWords[1][0]}`
     : logoWords[0].slice(0, 2)).toUpperCase()
-  const has3dArt = ['a13xp0p0v', 'maxwell-dulin', 'capt-meelo', 'doar-e', 'hex-rays', 'secret-club', 'zerozero-sec'].includes(variant)
+  const logoFallback = fallbackMarks[variant] ?? logoMonogram
+  const has3dArt = ['a13xp0p0v', 'maxwell-dulin', 'capt-meelo', 'doar-e', 'hex-rays', 'secret-club', 'zerozero-sec', 'ka5'].includes(variant)
   const tiltArtwork = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     if (event.pointerType !== 'mouse') return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width - 0.5
     const y = (event.clientY - rect.top) / rect.height - 0.5
-    event.currentTarget.style.setProperty('--link-tilt-x', `${-y * 11}deg`)
-    event.currentTarget.style.setProperty('--link-tilt-y', `${x * 14}deg`)
+    const intensity = variant === 'ka5' ? 0.24 : 1
+    event.currentTarget.style.setProperty('--link-tilt-x', `${-y * 11 * intensity}deg`)
+    event.currentTarget.style.setProperty('--link-tilt-y', `${x * 14 * intensity}deg`)
   }
   const resetArtwork = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     event.currentTarget.style.setProperty('--link-tilt-x', '0deg')
@@ -1087,17 +1197,17 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
       <span className="artifact-num" aria-hidden="true">{num}</span>
       <span className="artifact-body">
         <span className="artifact-heading">
-          {!hasOwnLogo && (
+          {!hasEmbeddedLogo && (
             <span className={`artifact-site-logo${isOnion || logoFailed ? ' artifact-site-logo--monogram' : ''}${githubOwner ? ' artifact-site-logo--owner' : ''}`} aria-hidden="true">
               {isOnion || logoFailed
-                ? <span>{logoMonogram}</span>
+                ? <span>{logoFallback}</span>
                 : <img src={siteLogoPath} alt="" loading="lazy" decoding="async" onError={() => setLogoFailed(true)} />}
             </span>
           )}
           <span className="artifact-label">{link.label}</span>
         </span>
-        {link.note && <span className="artifact-note">{link.note}</span>}
-        <span className="artifact-url">{link.url.replace(/^https?:\/\//, '')}</span>
+        {link.note && <span className="artifact-note">{highlightShukla(link.note)}</span>}
+        <span className="artifact-url">{highlightShukla(link.url.replace(/^https?:\/\//, ''))}</span>
         {link.variant === 'redacted' && (
           <span className="redact-line" aria-hidden="true">
             CVE-2024-31317 · ZYGOTE INJECTION · UID 1000
@@ -1138,6 +1248,59 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
           </span>
         )}
       </span>
+      {link.variant === 'malpedia' && (
+        <span className="artifact-art artifact-art--malpedia" aria-hidden="true">
+          <span className="malpedia-panel-head">
+            <img className="malpedia-wordmark" src="/link-art/logos-finished/malpedia.caad.fkie.fraunhofer.de.png" alt="" loading="lazy" decoding="async" />
+            <i>MLPD / 01</i>
+          </span>
+          <svg className="malpedia-tree-map" viewBox="0 0 240 74" focusable="false">
+            <path className="malpedia-line" d="M16 37H48 M48 37V18 M48 37V56 M48 18H88 M48 56H88 M88 18V10 M88 18V27 M88 56V47 M88 56V65 M88 10H130 M88 27H130 M88 47H130 M88 65H130 M130 10H220 M130 27H220 M130 47H220 M130 65H220" />
+            <circle className="malpedia-node malpedia-node--root" cx="16" cy="37" r="4" />
+            <circle className="malpedia-node" cx="48" cy="37" r="2.5" />
+            <circle className="malpedia-node" cx="88" cy="18" r="2.5" />
+            <circle className="malpedia-node" cx="88" cy="56" r="2.5" />
+            <circle className="malpedia-node" cx="130" cy="10" r="2" />
+            <circle className="malpedia-node malpedia-node--signal" cx="130" cy="27" r="3" />
+            <circle className="malpedia-node" cx="130" cy="47" r="2" />
+            <circle className="malpedia-node" cx="130" cy="65" r="2" />
+            <rect className="malpedia-leaf" x="217" y="7" width="6" height="6" />
+            <rect className="malpedia-leaf malpedia-leaf--signal" x="217" y="24" width="6" height="6" />
+            <rect className="malpedia-leaf" x="217" y="44" width="6" height="6" />
+            <rect className="malpedia-leaf" x="217" y="62" width="6" height="6" />
+          </svg>
+          <span className="malpedia-panel-foot">
+            <i>FAMILY</i><b>·</b><i>VARIANT</i><b>·</b><i>ACTOR</i>
+          </span>
+          <i className="malpedia-scanline" />
+        </span>
+      )}
+      {link.variant === 'ka5' && (
+        <span className="artifact-art artifact-art--ka5" aria-hidden="true">
+          <span className="ka5-card-stage">
+            <span className="ka5-pass ka5-pass--front">
+              <span className="ka5-pass-top"><i>AFTER HOURS / PRIVATE ARCHIVE</i><b>GUEST <em>05</em></b></span>
+              <span className="ka5-pass-rule" />
+              <span className="ka5-pass-main">
+                <span className="ka5-token"><span className="ka5-token-face"><img src="/logo.png" alt="" /></span></span>
+                <span className="ka5-pass-title">
+                  <i>BEARER ACCESS</i>
+                  <b>KNOWLEDGE<br />ARCHIVE</b>
+                  <em>PRIVATE COLLECTION</em>
+                </span>
+                <span className="ka5-pass-number"><b>05</b><i>ISSUED</i></span>
+              </span>
+              <span className="ka5-pass-bottom">
+                <i>ONE TOKEN / ONE ARCHIVE</i>
+                <span className="ka5-pass-barcode"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
+                <b>VALID / ALWAYS</b>
+              </span>
+            </span>
+            <span className="ka5-pass ka5-pass--back" />
+          </span>
+          <i className="ka5-auth-light" />
+        </span>
+      )}
       {link.variant === 'av' && (
         <span className="artifact-art artifact-art--av" aria-hidden="true">
           <i className="av-glass" />
@@ -1347,7 +1510,9 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
           </span>
         </span>
       )}
-      <span className="artifact-go" aria-hidden="true">{link.variant === 'ascii' || link.variant === 'wetw0rk' ? '↗' : '?'}</span>
+      {link.variant !== 'ka5' && (
+        <span className="artifact-go" aria-hidden="true">{link.variant === 'ascii' || link.variant === 'wetw0rk' || link.variant === 'malpedia' ? '↗' : '?'}</span>
+      )}
     </a>
   )
 }

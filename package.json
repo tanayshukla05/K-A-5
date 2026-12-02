@@ -3,16 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "description": "Personal knowledge archive — Markdown-first publishing for blogs, CTF walkthroughs, research notes, cheat sheets, and downloadable files.",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
-    "start": "next start -p 3000",
-    "lint": "eslint ."
+    "start": "next start",
+    "lint": "eslint src next.config.ts capacitor.config.ts postcss.config.mjs eslint.config.mjs public/sw.js",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.10",
     "@capacitor/core": "^7.6.10",
     "next": "^16.1.1",
+    "posthog-js": "^1.455.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

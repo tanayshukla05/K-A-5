@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/site-url'
 
 export const dynamic = 'force-static'
 
@@ -10,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
     ],
-    sitemap: '/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

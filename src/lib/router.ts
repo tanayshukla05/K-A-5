@@ -115,19 +115,18 @@ export function useRouter() {
     useEffect(() => {
         const updateRoute = () => {
             setRoute(parseHash(window.location.hash))
-
-            window.scrollTo({
-                top: 0,
-                behavior: 'instant' as ScrollBehavior,
-            })
         }
 
         // Read hash only after hydration
         updateRoute()
 
+        // Hash navigation is also used by the browser's Back/Forward buttons.
+        // Keep those in sync when the router writes entries with pushState.
+        window.addEventListener('popstate', updateRoute)
         window.addEventListener('hashchange', updateRoute)
 
         return () => {
+            window.removeEventListener('popstate', updateRoute)
             window.removeEventListener('hashchange', updateRoute)
         }
     }, [])
@@ -136,7 +135,11 @@ export function useRouter() {
         const hash = routeToHash(to)
 
         if (window.location.hash !== hash) {
-            window.location.hash = hash
+            // Updating location.hash can trigger native fragment scrolling.
+            // pushState changes the shareable URL without moving the viewport;
+            // update React state directly and let popstate handle history travel.
+            window.history.pushState(null, '', hash)
+            setRoute(parseHash(hash))
         } else {
             setRoute(parseHash(hash))
         }

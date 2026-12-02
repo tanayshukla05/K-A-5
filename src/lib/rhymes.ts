@@ -153,6 +153,25 @@ export const RHYMES: string[][] = [
     "My bitch want affection,",
     "but I'm busy cleanin' weapons",
   ],
+  [
+    "Let me linger",
+    "Hook, line, and sinker",
+    "Trained by the teacher",
+    "Raped by the preacher",
+    "Not saved by the leaderrrrrrrrrrrrr",
+    "Put a blade to his neck",
+    'Tell him, "Run away and never look back, that\'s a threat"',
+  ],
+  [
+    "Me love da gun, me love to kill a rat",
+    "Me smoking on a sack, turn me into psychopath",
+    "Chomp chomp, eat another Xan'",
+    "Me don't fear no man that can bleed like I can",
+  ],
+  [
+    "Never gave a fuck what a bitch boy got to say",
+    "He can never levitate from out his motherfucking grave",
+  ],
 ];
 
 /* localStorage key tracking the most recently displayed rhyme, so a
