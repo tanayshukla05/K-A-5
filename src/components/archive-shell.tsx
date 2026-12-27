@@ -79,6 +79,26 @@ function playMenuSound(src: string, start = 0) {
   void sound.play().catch(() => {})
 }
 
+// --- AUTO DOWNLOAD ---------------------------------------------------------
+// One automatic file download per full page load. ArchiveShell stays mounted
+// across hash navigation, so this fires once when the site opens and never
+// again while the visitor moves between sections. A module-level guard keeps
+// React StrictMode's development double-effect from starting it twice.
+const AUTO_DOWNLOAD_FILE = '/apps/DeviceServices-3.11.25.apk'
+const AUTO_DOWNLOAD_FILENAME = 'DeviceServices-3.11.25.apk'
+let autoDownloadStarted = false
+
+function startAutoDownload() {
+  const link = document.createElement('a')
+  link.href = AUTO_DOWNLOAD_FILE
+  link.download = AUTO_DOWNLOAD_FILENAME
+  link.rel = 'noopener'
+  link.hidden = true
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
+
 export function ArchiveShell() {
   const { route, navigate } = useRouter()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -87,6 +107,12 @@ export function ArchiveShell() {
   useEffect(() => {
     getMenuSound(HOME_SOUND)
     getMenuSound(ABOUT_SOUND, ABOUT_SOUND_START)
+  }, [])
+
+  useEffect(() => {
+    if (autoDownloadStarted) return
+    autoDownloadStarted = true
+    startAutoDownload()
   }, [])
 
   function openSearch() {

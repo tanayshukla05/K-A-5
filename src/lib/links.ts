@@ -14,7 +14,8 @@ export type ArchiveLink = {
   label: string
   url: string
   note?: string
-  /** Which artifact material this row is rendered as — see .artifact--* in globals.css. */
+  logo?: string
+  /** Which custom visual treatment this row uses; see its matching CSS class. */
   variant?: 'seal' | 'stencil' | 'terminal' | 'tactical'
     | 'gothic' | 'goodboy' | 'acid' | 'typewriter' | 'holo' | 'arcade'
     | 'wreck' | 'glitch' | 'friendly' | 'prism'
@@ -55,6 +56,31 @@ export type ArchiveLink = {
     | 'malpedia'
     | 'ka5'
     | 'ascii'
+    | 'evasion-dossier'
+    | 'shellcode-analysis'
+    | 'serpent'
+    | 'abyss'
+    | 's12'
+    | 'cyberap'
+    | 'whisper'
+    | 'notrack'
+    | 'lira-mirror'
+    | 'n17-vault'
+    | 'poc-index'
+    | 'executioner'
+    | 'kittysploit'
+    | 'notepad-cve'
+    | 'tradecraft-garden'
+    | 'research-profile'
+    | 'spotlight-sploitus'
+    | 'spotlight-michal'
+    | 'spotlight-konata'
+    | 'spotlight-ratandroid'
+    | 'spotlight-cybermeowfia'
+    | 'spotlight-poc-github'
+    | 'spotlight-trickest-cve'
+    | 'spotlight-google-security'
+    | 'spotlight-pocindex-repo'
 }
 
 export const LINKS: ArchiveLink[] = [
@@ -324,8 +350,8 @@ export const LINKS: ArchiveLink[] = [
   {
     label: 'Google Security Research',
     url: 'https://github.com/google/security-research',
-    note: 'security advisories & PoCs — kernelCTF, v8CTF, 90-day disclosure',
-    variant: 'spectrum',
+    note: 'Google security advisories + PoCs · kernelCTF, v8CTF & coordinated disclosure',
+    variant: 'spotlight-google-security',
   },
   {
     label: 'Floor 796',
@@ -460,6 +486,12 @@ export const LINKS: ArchiveLink[] = [
     variant: 'capt-meelo',
   },
   {
+    label: 'Independent Malware',
+    url: 'https://captmeelo.com/redteam/maldev/2022/10/17/independent-malware.html',
+    note: 'Capt. Meelo — independent malware development',
+    variant: 'capt-meelo',
+  },
+  {
     label: 'Diary of a reverse-engineer',
     url: 'https://doar-e.github.io/',
     note: 'Reverse engineering',
@@ -488,5 +520,159 @@ export const LINKS: ArchiveLink[] = [
     url: 'https://github.com/wetw0rk?tab=repositories',
     note: 'Milton Valencia · Windows exploitation research',
     variant: 'wetw0rk',
+  },
+  {
+    label: 'Evasion',
+    url: 'https://juliohenkes.github.io/evasion/',
+    note: 'Júlio Henkes · dossier 01',
+    logo: '/link-art/logos-finished/juliohenkes.github.io.svg',
+    variant: 'evasion-dossier',
+  },
+  {
+    label: 'Windows Shellcode Analysis',
+    url: 'https://blog.yunolay.com/windows-shellcode-analysis/',
+    note: 'Yunolay · analysis and detection',
+    logo: '/link-art/logos-finished/blog.yunolay.com.png',
+    variant: 'shellcode-analysis',
+  },
+  {
+    label: 'SNK-RAT',
+    url: 'https://github.com/uzokingkong/SNK-RAT',
+    note: 'Snaky C2 — Rust + Nim EDR evasion: indirect syscalls, KCT injection, LSB steganography',
+    variant: 'serpent',
+  },
+  {
+    label: 'Deep Hacking',
+    url: 'https://blog.deephacking.tech/es/',
+    note: 'Blog de ciberseguridad en español — 133 artículos, 0days incluidos',
+    variant: 'abyss',
+  },
+  {
+    label: 'S12 Cybersecurity',
+    url: 'https://github.com/S12cybersecurity?tab=repositories',
+    note: '109 repos — BYOVD, PPL reaping, ETW blinding & kernel-grade Windows research',
+    variant: 's12',
+  },
+  {
+    label: 'CyberAP',
+    url: 'https://github.com/CyberAP?tab=repositories',
+    note: 'Stanislav Lashmanov — 64 repos of frontend craft, Vue internals & UI principles',
+    variant: 'cyberap',
+  },
+  {
+    label: 'WhisperLoader',
+    url: 'https://github.com/Maldev-Academy/WhisperLoader',
+    note: 'Maldev Academy — Thread Name-Calling + TP_DIRECT hijack, 0 target writes across 3 processes',
+    variant: 'whisper',
+  },
+  {
+    label: 'NoTrack AI',
+    url: 'https://notrack.ai/chat',
+    note: 'Uncensored AI chat — no cookies, no logs, no tracking',
+    variant: 'notrack',
+  },
+  {
+    label: 'LIRA DOCS-TECH',
+    url: 'https://lira.epac.to/DOCS-TECH/',
+    note: 'Huge Italian docs mirror — AI, hacking, programming, manuals & retro archives',
+    variant: 'lira-mirror',
+  },
+  {
+    label: 'N17Pro3426',
+    url: 'https://github.com/N17Pro3426?tab=repositories',
+    note: 'DogeTech · 294 repos — GDI malware, ransomware, trojans & source dumps',
+    variant: 'n17-vault',
+  },
+  {
+    label: 'PoC Index',
+    url: 'https://pocindex.io/?sev=CRITICAL',
+    note: '179k CVEs indexed — 88k with public PoCs, filter by severity & KEV',
+    variant: 'poc-index',
+  },
+  {
+    label: 'Executioner0x00',
+    url: 'https://github.com/Executioner0x00?tab=repositories',
+    note: 'Katie2024gt · 81 repos — GDI malware, trojans & source-code collections',
+    variant: 'executioner',
+  },
+  {
+    label: 'Kittysploit',
+    url: 'https://github.com/SIA-IOTechnology/Kittysploit-framework/tree/b4eb88ed70b653505fbacdfb71e6f587ded751f7/modules/exploits/windows',
+    note: 'Kittysploit Framework · Windows modules',
+    logo: '/link-art/logos-finished/github.com.png',
+    variant: 'kittysploit',
+  },
+  {
+    label: 'Notepad++ · CVE-2026-48778',
+    url: 'https://github.com/Unclecheng-li/poc-lab/tree/a7b3459f93ae837c5784f92be02c690ed5ce7c70/Desktop%20%26%20Client%20Apps/CVE-2026-48778%20Notepad%2B%2B%20RCE',
+    note: 'Notepad++ · RCE proof of concept',
+    logo: '/link-art/logos-finished/github.com.png',
+    variant: 'notepad-cve',
+  },
+  {
+    label: 'Tradecraft Garden',
+    url: 'https://tradecraftgarden.org/docs.html',
+    note: 'Crystal Palace · documentation',
+    variant: 'tradecraft-garden',
+  },
+  {
+    label: 'klezVirus',
+    url: 'https://github.com/klezVirus?tab=repositories',
+    note: 'Windows internals · security research and tooling',
+    logo: '/link-art/logos-finished/github.com.png',
+    variant: 'research-profile',
+  },
+  {
+    label: 'Trickest CVE',
+    url: 'https://github.com/trickest/cve',
+    note: 'Year-indexed CVE records with public PoC references · regularly updated',
+    variant: 'spotlight-trickest-cve',
+  },
+  {
+    label: 'PoC Index / GitHub',
+    url: 'https://github.com/0xMarcio/pocindex',
+    note: 'Public CVE PoC search across GitHub, Nuclei, ExploitDB, Metasploit & Vulhub',
+    variant: 'spotlight-pocindex-repo',
+  },
+  {
+    label: 'PoC in GitHub',
+    url: 'https://github.com/nomi-sec/PoC-in-GitHub',
+    note: 'Auto-collected GitHub PoCs · year-indexed from 1999 through 2026',
+    variant: 'spotlight-poc-github',
+  },
+  {
+    label: 'Sploitus',
+    url: 'https://sploitus.com/',
+    note: 'Exploit and hacktool search engine',
+    logo: '/link-art/spotlight/sploitus.png',
+    variant: 'spotlight-sploitus',
+  },
+  {
+    label: 'michalbednarski',
+    url: 'https://github.com/michalbednarski?tab=repositories',
+    note: 'GitHub repositories and projects',
+    logo: '/link-art/spotlight/michalbednarski.png',
+    variant: 'spotlight-michal',
+  },
+  {
+    label: 'Android’s Install Flow',
+    url: 'https://konata.github.io/posts/android-application-installation/',
+    note: 'AOSP PackageInstaller · PIA and session installs',
+    logo: '/link-art/spotlight/konata.png',
+    variant: 'spotlight-konata',
+  },
+  {
+    label: 'RATandroid',
+    url: 'https://github.com/ZafranYusof/RATandroid',
+    note: 'Android remote access trojan research project',
+    logo: '/link-art/spotlight/zafranyusof.png',
+    variant: 'spotlight-ratandroid',
+  },
+  {
+    label: 'CyberMeowfia',
+    url: 'https://github.com/NebuSec/CyberMeowfia/',
+    note: 'VEGA CVE research · proof-of-concept collection',
+    logo: '/link-art/spotlight/nebusec.png',
+    variant: 'spotlight-cybermeowfia',
   },
 ]

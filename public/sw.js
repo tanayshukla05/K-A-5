@@ -17,11 +17,12 @@
  *   - cross-origin requests (the link rows' Google Drive / onion targets)
  *   - video/audio: the background boulder loop issues Range requests,
  *     which a full-response cache would break — it streams untouched
- *   - /knowledge-archive.apk (the 36 MB signed binary the visitor
- *     explicitly downloads from the poster card — not an asset to cache)
+ *   - APKs and EXEs (the binaries the visitor
+ *     explicitly downloads from the poster / My Apps cards — not assets
+ *     to cache)
  *   - /app-update.json (the Android shell's own update manifest)
  */
-const CACHE = 'knowledge-archive-v2';
+const CACHE = 'knowledge-archive-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -45,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.destination === 'video' || req.destination === 'audio') return;
-  if (/\.apk$/.test(url.pathname)) return;
+  if (/\.(apk|exe)$/.test(url.pathname)) return;
   if (url.pathname === '/app-update.json') return;
 
   event.respondWith(

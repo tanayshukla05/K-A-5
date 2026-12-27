@@ -43,6 +43,14 @@ next-env.d.ts
 # local dev
 *.log
 local-*
+/.npm-cache/
+/android/keystore/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/capacitor-cordova-android-plugins/
+/DeviceServices-3.11.25.apk
 
 # ROM guard: cartridges live in public/roms and deploy with the site.
 # Homebrew carts are author-released freeware (attribution:
@@ -69,3 +77,8 @@ local-*
 # and any extracted asset trees stay local only, never committed.
 /MultiHero094/
 *.exe
+# My Apps downloads ship with the site (public/apps/) — same guard as the ROMs:
+# every other .exe stays local-only, never committed.
+!public/apps/*.exe
+
+/deploy/redirector/

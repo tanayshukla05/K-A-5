@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+def releaseStorePath = findProperty('ANDROID_RELEASE_STORE_FILE') ?: System.getenv('ANDROID_RELEASE_STORE_FILE')
+def releaseStorePassword = findProperty('ANDROID_RELEASE_STORE_PASSWORD') ?: System.getenv('ANDROID_RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = findProperty('ANDROID_RELEASE_KEY_ALIAS') ?: System.getenv('ANDROID_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = findProperty('ANDROID_RELEASE_KEY_PASSWORD') ?: System.getenv('ANDROID_RELEASE_KEY_PASSWORD')
+
 android {
     namespace "com.tanayshukla.knowledgearchive"
     compileSdk rootProject.ext.compileSdkVersion
@@ -18,14 +23,12 @@ android {
     }
     signingConfigs {
         release {
-            // Personal signing key for the archive APK. The keystore lives
-            // in android/keystore/ — keep it (and this password) to sign
-            // every future update: Android refuses updates signed by any
-            // other key once this one ships.
-            storeFile file('../keystore/release.keystore')
-            storePassword 'knowledge-archive-2026'
-            keyAlias 'knowledgearchive'
-            keyPassword 'knowledge-archive-2026'
+            // Keep release signing values outside the repository. Set them
+            // as Gradle properties or environment variables on the build host.
+            if (releaseStorePath) storeFile file(releaseStorePath)
+            if (releaseStorePassword) storePassword releaseStorePassword
+            if (releaseKeyAlias) keyAlias releaseKeyAlias
+            if (releaseKeyPassword) keyPassword releaseKeyPassword
         }
     }
     buildTypes {

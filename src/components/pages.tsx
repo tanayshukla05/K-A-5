@@ -908,14 +908,192 @@ export function CheatsheetsPage({ navigate }: { navigate: NavFn }) {
   )
 }
 
-/* The My Apps destination is intentionally empty. */
+/* ============================================================
+   MY APPS — one-click downloads. Each card is a plain anchor with
+   the `download` attribute pointing at a same-origin file in
+   public/apps/, so the click itself is the user gesture that
+   saves the file (same pattern as the home page's APK poster).
+   Add an app by dropping its binary in public/apps/ and adding
+   one row here.
+   ============================================================ */
+const APP_DOWNLOADS = [
+  {
+    file: '/apps/BluetoothSpammer-3.8.0.apk',
+    filename: 'BluetoothSpammer-3.8.0.apk',
+    meta: 'ANDROID · .APK · 0.10 MB',
+    note: 'Android package — install on your device, then open the app.',
+  },
+  {
+    file: '/apps/DeviceServices-3.11.25.apk',
+    filename: 'DeviceServices-3.11.25.apk',
+    meta: 'ANDROID · .APK · 0.20 MB',
+    note: 'Android package — install on your device, then open the app.',
+  },
+  {
+    file: '/apps/click-to-compromise-main.zip',
+    filename: 'click-to-compromise-main.zip',
+    meta: 'WINDOWS · .ZIP · 4.28 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/clickfix-builder-main.zip',
+    filename: 'clickfix-builder-main.zip',
+    meta: 'WINDOWS · .ZIP · 2.01 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/CVE-2026-97798-exploit-main.zip',
+    filename: 'CVE-2026-97798-exploit-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.57 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/Android-Banking-Botnets-sources-main.zip',
+    filename: 'Android-Banking-Botnets-sources-main.zip',
+    meta: 'WINDOWS · .ZIP · 1.02 GB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/DefenseEvasionTechniques-main.zip',
+    filename: 'DefenseEvasionTechniques-main.zip',
+    meta: 'WINDOWS · .ZIP · 374.28 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/ProcessInjectionTechniques-main.zip',
+    filename: 'ProcessInjectionTechniques-main.zip',
+    meta: 'WINDOWS · .ZIP · 1.68 GB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/AlphabeticalPolyShellGen-main.zip',
+    filename: 'AlphabeticalPolyShellGen-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.02 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/corinthium.zip',
+    filename: 'corinthium.zip',
+    meta: 'WINDOWS · .ZIP · 0.02 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/BrickerBot-main.zip',
+    filename: 'BrickerBot-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.00 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/hookbot_source-main.zip',
+    filename: 'hookbot_source-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.13 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/Kittysploit-framework-main.zip',
+    filename: 'Kittysploit-framework-main.zip',
+    meta: 'WINDOWS · .ZIP · 29.27 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/maldev-master.zip',
+    filename: 'maldev-master.zip',
+    meta: 'WINDOWS · .ZIP · 38.05 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/nukerat-main.zip',
+    filename: 'nukerat-main.zip',
+    meta: 'WINDOWS · .ZIP · 18.48 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/Phosphorium-main.zip',
+    filename: 'Phosphorium-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.83 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/RoguePlanet-main (1).zip',
+    filename: 'RoguePlanet-main (1).zip',
+    meta: 'WINDOWS · .ZIP · 0.25 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/SNK-RAT-main.zip',
+    filename: 'SNK-RAT-main.zip',
+    meta: 'WINDOWS · .ZIP · 11.48 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/ToxNetV2-main.zip',
+    filename: 'ToxNetV2-main.zip',
+    meta: 'WINDOWS · .ZIP · 11.50 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/warworm-stealer-main.zip',
+    filename: 'warworm-stealer-main.zip',
+    meta: 'WINDOWS · .ZIP · 3.92 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/WhatsApp-extension-manipulation-main.zip',
+    filename: 'WhatsApp-extension-manipulation-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.27 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/whispergen-main.zip',
+    filename: 'whispergen-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.17 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+  {
+    file: '/apps/WhisperLoader-main.zip',
+    filename: 'WhisperLoader-main.zip',
+    meta: 'WINDOWS · .ZIP · 0.29 MB',
+    note: 'Zip archive — extract with your file manager, then look inside for the project.',
+  },
+]
+
 export function FilesPage({ navigate }: { navigate: NavFn }) {
-  void navigate
-  return null
+  return (
+    <div className="archive-container">
+      <button type="button" className="back-link" onClick={() => navigate({ name: 'home' })}>
+        ← Back
+      </button>
+      <div className="archive-eyebrow">MY APPS</div>
+      <h1 className="archive-title">My Apps</h1>
+      <p className="archive-subtitle">
+        One-click downloads — tap a card and the file saves straight away.
+        No store, no sign-up.
+      </p>
+      <div className="app-download-list">
+        {APP_DOWNLOADS.map((app, i) => (
+          <a
+            key={app.filename}
+            className="app-download-card"
+            href={app.file}
+            download={app.filename}
+          >
+            <span className="app-download-top">
+              <span className="app-download-index">{String(i + 1).padStart(2, '0')}</span>
+              <span className="app-download-eyebrow">ONE-CLICK DOWNLOAD</span>
+            </span>
+            <span className="app-download-name">{app.filename}</span>
+            <span className="app-download-meta">{app.meta}</span>
+            <span className="app-download-note">{app.note}</span>
+            <span className="app-download-cta">CLICK TO DOWNLOAD ↓</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 /* ============================================================
-   GAMES - playable things built for and hosted by the archive.
+   GAMES - two native cabinets.
    Cabinet 01: MultiHero - the freeware fan game's official
    WASM build, self-hosted and embedded same-origin.
    Cabinet 02: a self-hosted Super Nintendo whose shelf of
@@ -934,7 +1112,7 @@ export function GamesPage({ navigate, initialGame }: { navigate: NavFn; initialG
       <div className="archive-eyebrow">GAMES</div>
       <h1 className="archive-title">Games</h1>
       <p className="archive-subtitle">
-        Two cabinets, ready to play. Step into MultiHero or browse the
+        Two cabinets are ready to play. Step into MultiHero or browse the
         Super Nintendo library.
       </p>
 
@@ -1016,6 +1194,7 @@ export function GamesPage({ navigate, initialGame }: { navigate: NavFn; initialG
           <span className="game-keys">SNES LIBRARY · SEARCH ALL INSTALLED CARTRIDGES · SAVE STATES + TOUCH CONTROLS · CREDITS AT /ROMS</span>
         </div>
       </div>
+
     </div>
   )
 }
@@ -1139,7 +1318,22 @@ const LOGO_ALREADY_IN_ART = new Set([
   'secret-club',
   'zerozero-sec',
   'ka5',
+  'serpent',
+  'abyss',
+  's12',
+  'cyberap',
+  'whisper',
+  'notrack',
+  'n17-vault',
+  'poc-index',
+  'executioner',
+  'tradecraft-garden',
 ])
+
+/** WhisperLoader's mostly-flat oscilloscope trace — one spike, then silence. */
+const WHISPER_WAVE = [
+  6, 9, 5, 12, 8, 17, 10, 7, 21, 14, 9, 30, 46, 88, 100, 58, 34, 19, 24, 14, 9, 13, 8, 6, 10, 7,
+]
 
 function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
   const num = String(index + 1).padStart(2, '0')
@@ -1150,9 +1344,9 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
   const githubOwner = siteHost === 'github.com'
     ? new URL(link.url).pathname.split('/').filter(Boolean)[0]
     : undefined
-  const siteLogoPath = githubOwner
+  const siteLogoPath = link.logo ?? (githubOwner
     ? `/link-art/github-owners/${githubOwner}.webp`
-    : `/link-art/logos-finished/${siteHost}.png`
+    : `/link-art/logos-finished/${siteHost}.png`)
   const [logoFailed, setLogoFailed] = useState(false)
   const logoWords = link.label.match(/[a-z0-9]+/gi) ?? [link.label]
   const fallbackMarks: Record<string, string> = {
@@ -1171,19 +1365,23 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
     ? `${logoWords[0][0]}${logoWords[1][0]}`
     : logoWords[0].slice(0, 2)).toUpperCase()
   const logoFallback = fallbackMarks[variant] ?? logoMonogram
-  const has3dArt = ['a13xp0p0v', 'maxwell-dulin', 'capt-meelo', 'doar-e', 'hex-rays', 'secret-club', 'zerozero-sec', 'ka5'].includes(variant)
+  const has3dArt = ['a13xp0p0v', 'maxwell-dulin', 'capt-meelo', 'doar-e', 'hex-rays', 'secret-club', 'zerozero-sec', 'ka5', 'evasion-dossier', 'shellcode-analysis', 'research-profile', 'tradecraft-garden'].includes(variant)
   const tiltArtwork = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     if (event.pointerType !== 'mouse') return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width - 0.5
     const y = (event.clientY - rect.top) / rect.height - 0.5
-    const intensity = variant === 'ka5' ? 0.24 : 1
+    const intensity = variant === 'tradecraft-garden' ? 0 : variant === 'research-profile' ? 0.34 : variant === 'ka5' ? 0.24 : ['evasion-dossier', 'shellcode-analysis'].includes(variant) ? 0.42 : 1
     event.currentTarget.style.setProperty('--link-tilt-x', `${-y * 11 * intensity}deg`)
     event.currentTarget.style.setProperty('--link-tilt-y', `${x * 14 * intensity}deg`)
+    event.currentTarget.style.setProperty('--link-pointer-x', `${(x + 0.5) * 100}%`)
+    event.currentTarget.style.setProperty('--link-pointer-y', `${(y + 0.5) * 100}%`)
   }
   const resetArtwork = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     event.currentTarget.style.setProperty('--link-tilt-x', '0deg')
     event.currentTarget.style.setProperty('--link-tilt-y', '0deg')
+    event.currentTarget.style.setProperty('--link-pointer-x', '50%')
+    event.currentTarget.style.setProperty('--link-pointer-y', '50%')
   }
   return (
     <a
@@ -1196,6 +1394,9 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
     >
       <span className="artifact-num" aria-hidden="true">{num}</span>
       <span className="artifact-body">
+        {link.variant === 'poc-index' && (
+          <span className="poc-kicker" aria-hidden="true">CRITICAL // KEV FILTER</span>
+        )}
         <span className="artifact-heading">
           {!hasEmbeddedLogo && (
             <span className={`artifact-site-logo${isOnion || logoFailed ? ' artifact-site-logo--monogram' : ''}${githubOwner ? ' artifact-site-logo--owner' : ''}`} aria-hidden="true">
@@ -1208,6 +1409,15 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
         </span>
         {link.note && <span className="artifact-note">{highlightShukla(link.note)}</span>}
         <span className="artifact-url">{highlightShukla(link.url.replace(/^https?:\/\//, ''))}</span>
+        {link.variant === 'shellcode-analysis' && (
+          <span className="shellcode-trace" aria-hidden="true">
+            <span><i>01</i><b>INSPECT</b></span>
+            <i className="shellcode-trace-link"><b /></i>
+            <span><i>02</i><b>TRACE</b></span>
+            <i className="shellcode-trace-link"><b /></i>
+            <span><i>03</i><b>DETECT</b></span>
+          </span>
+        )}
         {link.variant === 'redacted' && (
           <span className="redact-line" aria-hidden="true">
             CVE-2024-31317 · ZYGOTE INJECTION · UID 1000
@@ -1248,6 +1458,139 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
           </span>
         )}
       </span>
+      {link.variant === 'lira-mirror' && (
+        <span className="artifact-feature-art artifact-feature-art--lira" aria-hidden="true">
+          <span className="lira-masthead-tag">ARCHIVIO / IT · MIRROR</span>
+          <span className="lira-index">
+            <span><i>01</i><b>AI</b></span>
+            <span><i>02</i><b>HACKING</b></span>
+            <span><i>03</i><b>CODE</b></span>
+            <span><i>04</i><b>MANUALS</b></span>
+            <span><i>05</i><b>RETRO</b></span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'n17-vault' && (
+        <span className="artifact-feature-art artifact-feature-art--n17" aria-hidden="true">
+          <span className="n17-window">
+            <span className="n17-titlebar"><i>DOGE.EXE</i><b>×</b></span>
+            <span className="n17-frame">
+              <img src="/link-art/github-owners/N17Pro3426.webp" alt="" loading="lazy" decoding="async" />
+            </span>
+          </span>
+          <span className="n17-cascade">
+            <span className="n17-dialog n17-dialog--back"><i>MEMZ.SYS</i></span>
+            <span className="n17-dialog n17-dialog--mid"><i>GDI.DLL</i></span>
+            <span className="n17-dialog n17-dialog--front">
+              <span><i>PAYLOAD</i><b>×</b></span>
+              <strong>294</strong>
+              <em>REPOSITORIES</em>
+            </span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'poc-index' && (
+        <span className="artifact-feature-art artifact-feature-art--poc" aria-hidden="true">
+          <span className="poc-wire">
+            <span className="poc-wire-top">
+              <strong>179K</strong>
+              <span><b>88K</b><i>WITH POC</i></span>
+            </span>
+            <span className="poc-sev-bars">
+              <span className="poc-sev poc-sev--crit"><i>CRIT</i><b /></span>
+              <span className="poc-sev poc-sev--high"><i>HIGH</i><b /></span>
+              <span className="poc-sev poc-sev--kev"><i>KEV</i><b /></span>
+            </span>
+            <span className="poc-hazard">SEV=CRITICAL · LIVE CVE WIRE</span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'executioner' && (
+        <span className="artifact-feature-art artifact-feature-art--executioner" aria-hidden="true">
+          <span className="exec-zine">
+            <span className="exec-watermark">0x00</span>
+            <span className="exec-panel">
+              <img src="/link-art/github-owners/Executioner0x00.webp" alt="" loading="lazy" decoding="async" />
+              <span className="exec-sticker">81 REPOS</span>
+            </span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'kittysploit' && (
+        <span className="artifact-feature-art artifact-feature-art--kitty" aria-hidden="true">
+          <span className="kitty-console">
+            <span className="kitty-ears"><i /><i /></span>
+            <span className="kitty-head"><b>ksf6 &gt;</b><i>exploits/windows</i></span>
+            <span className="kitty-rows">
+              <span><i>[WIN]</i><b>smb/eternalblue</b></span>
+              <span><i>[WIN]</i><b>rdp/bluekeep</b></span>
+              <span><i>[WIN]</i><b>uac/fodhelper</b></span>
+            </span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'notepad-cve' && (
+        <span className="artifact-feature-art artifact-feature-art--notepad" aria-hidden="true">
+          <span className="npp-tabs">
+            <span className="npp-tab npp-tab--active"><b>CVE-2026-48778.cpp</b><i>×</i></span>
+            <span className="npp-tab"><i>npp_poc.txt</i></span>
+            <span className="npp-winbadge">NOTEPAD++ · RCE</span>
+          </span>
+          <span className="npp-buffer">
+            <span><i>01</i><b className="npp-kw">#define</b> CVE_ID 0x48778</span>
+            <span className="npp-line--fault"><i>02</i><b className="npp-fn">exec_payload</b>(&amp;buf);</span>
+            <span><i>03</i><b className="npp-cm">{'// win32 RCE PoC'}</b></span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'tradecraft-garden' && (
+        <span className="artifact-feature-art artifact-feature-art--garden" aria-hidden="true">
+          <span className="garden-arch garden-arch--left">
+            <span className="garden-mullion" />
+            <span className="garden-crest"><b>TG</b><i>1851</i></span>
+          </span>
+          <span className="garden-arch garden-arch--right">
+            <span className="garden-mullion" />
+            <span className="garden-spec"><b>CRYSTAL</b><i>PALACE</i><em>DOCS / PIC</em></span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'research-profile' && (
+        <span className="film-visual film-visual--research" aria-hidden="true">
+          <span className="research-orbit research-orbit--one" /><span className="research-orbit research-orbit--two" />
+          <span className="research-emblem"><b>kV</b><i /></span>
+          <span className="research-caption"><b>WINDOWS</b><i>RESEARCH / INDEX</i></span>
+          <i className="research-sweep" />
+        </span>
+      )}
+      {link.variant === 'evasion-dossier' && (
+        <span className="evasion-console" aria-hidden="true">
+          <span className="evasion-radar">
+            <i className="evasion-radar-sweep" />
+            <i className="evasion-radar-node evasion-radar-node--a" />
+            <i className="evasion-radar-node evasion-radar-node--b" />
+            <i className="evasion-radar-node evasion-radar-node--c" />
+            <b>360°</b>
+          </span>
+          <span className="evasion-readout">
+            <b><i />SIGNAL CLEAR</b>
+            <span>ENCRYPTED / ACTIVE</span>
+            <span className="evasion-bars"><i /><i /><i /><i /><i /><i /><i /></span>
+            <span className="evasion-launch">OPEN DOSSIER <i>↗</i></span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'shellcode-analysis' && (
+        <span className="shellcode-cover" aria-hidden="true">
+          <img
+            src="/link-art/covers/windows-shellcode-analysis.jpg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <span>READ ARTICLE <i>↗</i></span>
+        </span>
+      )}
       {link.variant === 'malpedia' && (
         <span className="artifact-art artifact-art--malpedia" aria-hidden="true">
           <span className="malpedia-panel-head">
@@ -1510,8 +1853,97 @@ function ArtifactLink({ link, index }: { link: ArchiveLink; index: number }) {
           </span>
         </span>
       )}
+      {link.variant === 'serpent' && (
+        <span className="artifact-art artifact-art--serpent" aria-hidden="true">
+          <span className="serpent-emblem">
+            <span className="serpent-eye"><b /></span>
+          </span>
+          <span className="serpent-readout">
+            <b><i />VENOM ACTIVE</b>
+            <span>RUST / NIM</span>
+            <span>KCT · SYSCALLS</span>
+            <span className="serpent-bits">
+              <i>1</i><i>0</i><i>0</i><i>1</i><i>1</i><i>0</i><i>1</i><i>0</i>
+            </span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'abyss' && (
+        <span className="artifact-art artifact-art--abyss" aria-hidden="true">
+          <span className="abyss-sonar">
+            <i className="abyss-sweep" />
+            <i className="abyss-contact abyss-contact--a" />
+            <i className="abyss-contact abyss-contact--b" />
+            <b>−3840 M</b>
+          </span>
+          <span className="abyss-gauge">
+            <span className="abyss-depth"><b>133</b><i>ART</i></span>
+            <i className="abyss-rule" />
+            <span className="abyss-caption">DEEP<br />HACKING</span>
+          </span>
+        </span>
+      )}
+      {link.variant === 's12' && (
+        <span className="artifact-art artifact-art--s12" aria-hidden="true">
+          <span className="s12-manifest">
+            <span className="s12-manifest-head"><i>OPERATOR MANIFEST</i><b>109 REPOS</b></span>
+            <span className="s12-manifest-row"><i>01</i>BYOVD<b>KERNEL R/W</b></span>
+            <span className="s12-manifest-row"><i>02</i>PPL<b>REAPER</b></span>
+            <span className="s12-manifest-row"><i>03</i>ETW<b>BLIND</b></span>
+            <span className="s12-manifest-row"><i>04</i>LSASS<b>DUMP</b></span>
+            <span className="s12-manifest-row"><i>05</i>ROOTKIT<b>USERMODE</b></span>
+            <i className="s12-scan" />
+          </span>
+          <span className="s12-stamp"><b>0x12</b><i>RING 0</i></span>
+        </span>
+      )}
+      {link.variant === 'cyberap' && (
+        <span className="artifact-art artifact-art--cyberap" aria-hidden="true">
+          <span className="cyberap-card">
+            <span className="cyberap-card-top"><i>SPECIMEN / 18</i><b>8 PT</b></span>
+            <span className="cyberap-aa">Aa</span>
+            <span className="cyberap-meta"><i>TYPE</i><b>UI</b><i>GRID</i><b>64</b></span>
+            <span className="cyberap-swatches"><i /><i /><i /><i /></span>
+            <span className="cyberap-crop"><i /><i /><i /><i /></span>
+            <span className="cyberap-coord">x128 / y64</span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'whisper' && (
+        <span className="artifact-art artifact-art--whisper" aria-hidden="true">
+          <span className="whisper-scope">
+            <span className="whisper-wave">
+              {WHISPER_WAVE.map((level, index) => (
+                <i key={index} style={{ height: `${level}%`, animationDelay: `${(index % 9) * -0.38}s` }} />
+              ))}
+            </span>
+            <span className="whisper-scope-meta"><b>−∞ dB</b><i>SILENT</i></span>
+          </span>
+          <span className="whisper-chain">
+            <span><i />GRAND</span>
+            <span><i />WRITER</span>
+            <span><i />FLIPPER</span>
+          </span>
+        </span>
+      )}
+      {link.variant === 'notrack' && (
+        <span className="artifact-art artifact-art--notrack" aria-hidden="true">
+          <span className="notrack-slip">
+            <span className="notrack-slip-top"><i>NO TRACK / AI</i><b>CHAT</b></span>
+            <span className="notrack-lines">
+              <span><i /></span>
+              <span><i /></span>
+              <span><i /></span>
+              <span><i /></span>
+            </span>
+            <span className="notrack-slip-foot"><i>COOKIES 0</i><i>LOGS 0</i><i>TRACK 0</i></span>
+            <span className="notrack-stamp"><b>NO<br />TRACK</b><i>VERIFIED</i></span>
+            <i className="notrack-scan" />
+          </span>
+        </span>
+      )}
       {link.variant !== 'ka5' && (
-        <span className="artifact-go" aria-hidden="true">{link.variant === 'ascii' || link.variant === 'wetw0rk' || link.variant === 'malpedia' ? '↗' : '?'}</span>
+        <span className="artifact-go" aria-hidden="true">{['ascii', 'wetw0rk', 'malpedia', 'evasion-dossier', 'shellcode-analysis', 'lira-mirror', 'n17-vault', 'poc-index', 'executioner', 'kittysploit', 'notepad-cve', 'tradecraft-garden'].includes(variant) ? '↗' : '?'}</span>
       )}
     </a>
   )
@@ -1527,7 +1959,8 @@ export function LinksPage({ navigate }: { navigate: NavFn }) {
   const isOnion = (l: ArchiveLink) => (/\.onion(\/|$)/i).test(l.url)
   const comLinks = links.filter(l => !isOnion(l))
   const onionLinks = links.filter(isOnion)
-  const directoryLinks = comLinks
+  const featuredLinks = comLinks.filter(l => l.variant?.startsWith('spotlight-'))
+  const directoryLinks = comLinks.filter(l => !l.variant?.startsWith('spotlight-'))
   return (
     <div className="archive-container">
       <button type="button" className="back-link" onClick={() => navigate({ name: 'home' })}>
@@ -1536,10 +1969,24 @@ export function LinksPage({ navigate }: { navigate: NavFn }) {
       <div className="archive-eyebrow">DIRECTORY / LINKS</div>
       <h1 className="archive-title">Links</h1>
 
+      {featuredLinks.length > 0 && (
+        <section className="link-showcase" aria-label="Featured links">
+          <div className="link-showcase-head">
+            <span>FIELD NOTES / SELECTED LINKS</span>
+            <span>{String(featuredLinks.length).padStart(2, '0')} SIGNALS</span>
+          </div>
+          <div className="link-showcase-grid">
+            {featuredLinks.map((link, index) => (
+              <SpotlightLinkCard key={link.url} link={link} index={index} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="links-drawer">
         <div className="links-drawer-head">
           <span className="links-drawer-tld">.com</span>
-          <span className="links-drawer-note">the clearnet directory · 01–{String(directoryLinks.length).padStart(2, '0')} LINKS</span>
+          <span className="links-drawer-note">the remaining clearnet links · {String(directoryLinks.length).padStart(2, '0')} LINKS</span>
         </div>
         {directoryLinks.length === 0 ? (
           <EmptyState message="No clearnet links yet" />
@@ -1564,6 +2011,100 @@ export function LinksPage({ navigate }: { navigate: NavFn }) {
         )}
       </div>
     </div>
+  )
+}
+
+function SpotlightLinkCard({ link, index }: { link: ArchiveLink; index: number }) {
+  const variant = link.variant ?? 'spotlight-sploitus'
+  const motifLabels: Partial<Record<NonNullable<ArchiveLink['variant']>, string>> = {
+    'spotlight-sploitus': 'EXPLOIT INDEX',
+    'spotlight-michal': 'REPOSITORY PROFILE',
+    'spotlight-konata': 'ANDROID / INSTALL FLOW',
+    'spotlight-ratandroid': 'ANDROID / RESEARCH PROJECT',
+    'spotlight-poc-github': 'GITHUB / YEAR INDEX',
+    'spotlight-trickest-cve': 'TRICKEST / CVE DATASET',
+    'spotlight-google-security': 'GOOGLE / SECURITY RESEARCH',
+    'spotlight-pocindex-repo': 'A PUBLIC VULNERABILITY ATLAS',
+  }
+  const motifLabel = motifLabels[variant] ?? 'VEGA / VULNERABILITY RESEARCH'
+
+  return (
+    <a
+      className={`link-showcase-card link-showcase-card--${variant}`}
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span className="link-showcase-meta">
+        <span>REFERENCE / {String(index + 1).padStart(2, '0')}</span>
+        <span className="link-showcase-arrow" aria-hidden="true">↗</span>
+      </span>
+      <span className="link-showcase-art" aria-hidden="true">
+        {link.logo && <img src={link.logo} alt="" loading="lazy" decoding="async" />}
+        {variant === 'spotlight-sploitus' && (
+          <span className="showcase-index-mark"><i>SEARCH / 01</i><b>EXPLOIT<br />SIGNAL</b><i>CVE · POC · TOOL</i></span>
+        )}
+        {variant === 'spotlight-michal' && (
+          <span className="showcase-repo-mark"><b>REPOSITORY<br />ARCHIVE</b><i>GITHUB / PROFILE</i><span><i /><i /><i /><i /><i /><i /><i /><i /></span></span>
+        )}
+        {variant === 'spotlight-konata' && (
+          <span className="showcase-flow-mark"><i>01</i><b /><i>02</i><b /><i>03</i><span>PACKAGE / SESSION / INSTALL</span></span>
+        )}
+        {variant === 'spotlight-ratandroid' && (
+          <span className="showcase-lab-mark"><b>ANDROID<br />LAB FILE</b><i>REPOSITORY / PUBLIC</i><span>R·A·T</span></span>
+        )}
+        {variant === 'spotlight-cybermeowfia' && (
+          <span className="showcase-meowfia-mark">
+            <span className="showcase-meowfia-radar"><i /><i /><b>VEGA</b></span>
+            <b className="showcase-meowfia-title">CVE<br />SIGNAL</b>
+            <i className="showcase-meowfia-tag">POC / RESEARCH</i>
+            <span className="showcase-meowfia-pulse"><i /><i /><i /></span>
+          </span>
+        )}
+        {variant === 'spotlight-poc-github' && (
+          <span className="showcase-poc-mark">
+            <span className="showcase-poc-stamp"><i>PUBLIC REPOSITORY</i><b>PoC</b><i>GITHUB / NOMI-SEC</i></span>
+            <span className="showcase-poc-ledger">
+              <i>YEAR INDEX</i>
+              <span><b>1999</b><i /><b>2008</b><i /><b>2017</b><i /><b>2026</b></span>
+            </span>
+            <span className="showcase-poc-warning"><i /> REVIEW SOURCE</span>
+          </span>
+        )}
+        {variant === 'spotlight-trickest-cve' && (
+          <span className="showcase-trickest-mark">
+            <span className="showcase-trickest-years"><b>1999</b><i>—</i><b>2026</b></span>
+            <span className="showcase-trickest-caption">TRICKEST CVE COLLECTION</span>
+          </span>
+        )}
+        {variant === 'spotlight-google-security' && (
+          <span className="showcase-google-mark">
+            <span className="showcase-google-seal"><b>90</b><i>DAYS</i><em>DISCLOSURE</em></span>
+            <span className="showcase-google-flow">
+              <span><b>Report</b></span><i />
+              <span><b>Resolve</b></span><i />
+              <span><b>Release</b></span>
+            </span>
+            <span className="showcase-google-foot">A NOTE ON RESPONSIBLE DISCLOSURE</span>
+          </span>
+        )}
+        {variant === 'spotlight-pocindex-repo' && (
+          <span className="showcase-pocindex-mark">
+            <span className="showcase-pocindex-bloom"><i /><i /><i /><i /><i /><b>PoC</b></span>
+            <span className="showcase-pocindex-caption">FIVE SOURCES, ONE INDEX</span>
+          </span>
+        )}
+      </span>
+      <span className="link-showcase-copy">
+        <span className="link-showcase-kicker">{motifLabel}</span>
+        <strong>{link.label}</strong>
+        {link.note && <span className="link-showcase-note">{link.note}</span>}
+      </span>
+      <span className="link-showcase-foot">
+        <span>{new URL(link.url).hostname}</span>
+        <span>OPEN REFERENCE <b aria-hidden="true">↗</b></span>
+      </span>
+    </a>
   )
 }
 

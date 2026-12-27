@@ -191,6 +191,11 @@ The start script defaults to port 3000 and respects the host's `PORT` value.
 Put it behind a TLS-enabled reverse proxy. `STATIC_EXPORT=1` is for the Android Capacitor
 package only; use the normal build above for a hosted website.
 
+Android release signing reads `ANDROID_RELEASE_STORE_FILE`,
+`ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS`, and
+`ANDROID_RELEASE_KEY_PASSWORD` from Gradle properties or environment variables.
+Keep the keystore and these values outside the repository.
+
 Before releasing, run `npm run lint`, `npm run typecheck`, and `npm run build`.
 
 ---
