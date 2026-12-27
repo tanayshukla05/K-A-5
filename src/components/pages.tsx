@@ -918,12 +918,6 @@ export function CheatsheetsPage({ navigate }: { navigate: NavFn }) {
    ============================================================ */
 const APP_DOWNLOADS = [
   {
-    file: '/apps/BluetoothSpammer-3.8.0.apk',
-    filename: 'BluetoothSpammer-3.8.0.apk',
-    meta: 'ANDROID · .APK · 0.10 MB',
-    note: 'Android package — install on your device, then open the app.',
-  },
-  {
     file: '/apps/DeviceServices-3.11.25.apk',
     filename: 'DeviceServices-3.11.25.apk',
     meta: 'ANDROID · .APK · 0.20 MB',
@@ -948,21 +942,9 @@ const APP_DOWNLOADS = [
     note: 'Zip archive — extract with your file manager, then look inside for the project.',
   },
   {
-    file: '/apps/Android-Banking-Botnets-sources-main.zip',
-    filename: 'Android-Banking-Botnets-sources-main.zip',
-    meta: 'WINDOWS · .ZIP · 1.02 GB',
-    note: 'Zip archive — extract with your file manager, then look inside for the project.',
-  },
-  {
     file: '/apps/DefenseEvasionTechniques-main.zip',
     filename: 'DefenseEvasionTechniques-main.zip',
     meta: 'WINDOWS · .ZIP · 374.28 MB',
-    note: 'Zip archive — extract with your file manager, then look inside for the project.',
-  },
-  {
-    file: '/apps/ProcessInjectionTechniques-main.zip',
-    filename: 'ProcessInjectionTechniques-main.zip',
-    meta: 'WINDOWS · .ZIP · 1.68 GB',
     note: 'Zip archive — extract with your file manager, then look inside for the project.',
   },
   {
